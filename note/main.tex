@@ -110,7 +110,7 @@ Consider two test masses whose spatial superpositions accumulate a gravitational
 \begin{equation}
 |\psi(\Delta\phi)\rangle = \frac{1}{2}\bigl(|00\rangle + e^{i\Delta\phi}|01\rangle + |10\rangle + |11\rangle\bigr).
 \end{equation}
-Independent Gaussian phase jitter $\Delta\theta_j \sim \mathcal{N}(0, \sigma_\phi^2)$ on each qubit implements the single-qubit $Z$-dephasing channel $\mathcal{E}_V(\tau) = (1-p)\tau + p Z\tau Z$ with visibility $V = e^{-\sigma_\phi^2/2} \in (0, 1]$ and flip probability $p = (1-V)/2$, producing the two-qubit state $\rho(\Delta\phi, V) = \mathcal{E}_V^{\otimes 2}(|\psi(\Delta\phi)\rangle\langle\psi(\Delta\phi)|)$ with entries $\rho_{ab,cd} = \psi_{ab}\psi_{cd}^*\, V^{\mathbf{1}[a\neq c] + \mathbf{1}[b\neq d]}$.
+Open-system dephasing dynamics and witness robustness for this protocol have been analyzed extensively using master equations, first-order threshold expansions, and numerical partial-transpose bounds~\cite{NguyenBernards2020,Chevalier2020,Rijavec2021}. Here we complement those analyses with an exact closed-form PPT boundary for arbitrary $\Delta\phi \in (0, \pi]$. Independent Gaussian phase jitter $\Delta\theta_j \sim \mathcal{N}(0, \sigma_\phi^2)$ on each qubit implements the single-qubit $Z$-dephasing channel $\mathcal{E}_V(\tau) = (1-p)\tau + p Z\tau Z$ with visibility $V = e^{-\sigma_\phi^2/2} \in (0, 1]$ and flip probability $p = (1-V)/2$, producing the two-qubit state $\rho(\Delta\phi, V) = \mathcal{E}_V^{\otimes 2}(|\psi(\Delta\phi)\rangle\langle\psi(\Delta\phi)|)$ with entries $\rho_{ab,cd} = \psi_{ab}\psi_{cd}^*\, V^{\mathbf{1}[a\neq c] + \mathbf{1}[b\neq d]}$.
 
 \begin{theorem}[Exact Dephased BMV PPT Threshold]
 \label{thm:bmv}
@@ -215,7 +215,7 @@ Numerically on $d_p = 4$, the commensurable model at $N_C = 16$ achieves $[U_{\m
 \section{Reproducibility Provenance}
 All results, tables, and figures in this note are generated directly from the three deterministic verification scripts summarized in Table~\ref{tab:repro}.
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering
 \caption{Audited script-to-result provenance (verified under \texttt{python3 -W error -B}, zero warnings).}
 \label{tab:repro}
@@ -282,6 +282,21 @@ S.~Bose, A.~Mazumdar, G.~W.~Morley, H.~Ulbricht, M.~Toro\v{s}, M.~Paternostro, A
 C.~Marletto and V.~Vedral,
 ``Gravitationally induced entanglement between two massive particles is sufficient evidence of quantum effects in gravity,''
 \emph{Phys.\ Rev.\ Lett.} \textbf{119}, 240402 (2017).
+
+\bibitem{NguyenBernards2020}
+H.~C.~Nguyen and F.~Bernards,
+``Entanglement dynamics of two mesoscopic objects with gravitational interaction,''
+\emph{Eur.\ Phys.\ J.\ D} \textbf{74}, 69 (2020), \href{https://arxiv.org/abs/1906.11184}{arXiv:1906.11184}.
+
+\bibitem{Chevalier2020}
+H.~Chevalier, A.~J.~Paige, and M.~S.~Kim,
+``Witnessing the non-classical nature of gravity in the presence of unknown interactions,''
+\emph{Phys.\ Rev.\ A} \textbf{102}, 022428 (2020), \href{https://arxiv.org/abs/2005.13922}{arXiv:2005.13922}.
+
+\bibitem{Rijavec2021}
+S.~Rijavec, M.~Carlesso, A.~Bassi, V.~Vedral, and C.~Marletto,
+``Decoherence effects in non-classicality tests of gravity,''
+\emph{New J.\ Phys.} \textbf{23}, 043040 (2021), \href{https://arxiv.org/abs/2012.06230}{arXiv:2012.06230}.
 
 \bibitem{Peres1996}
 A.~Peres,
