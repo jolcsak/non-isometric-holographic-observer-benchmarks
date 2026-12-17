@@ -14,15 +14,14 @@
 
 \graphicspath{{../figures/}}
 
-\newtheorem{theorem}{Theorem}
-\newtheorem{proposition}[theorem]{Proposition}
-\newtheorem{remark}{Remark}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
 
 \newcommand{\Tr}{\operatorname{Tr}}
 \newcommand{\rk}{\operatorname{rank}}
 \newcommand{\arcsinh}{\operatorname{arcsinh}}
 
-\title{\textbf{Finite-Dimensional Non-Isometric Encodings, Gravitational Dephasing Thresholds, and DFT-Regularized Crossed-Product Algebras:\\
+\title{\textbf{Finite-Dimensional Non-Isometric Encodings, Gravitational Dephasing Thresholds, and Discrete-Clock Dressing:\\
 An Executable Quantitative Benchmark Suite}}
 
 \author{J\'ozsef Olcs\'ak\\
@@ -35,48 +34,47 @@ An Executable Quantitative Benchmark Suite}}
 \maketitle
 
 \begin{abstract}
-We assemble an executable, zero-dependency-trap finite-dimensional benchmark suite and prove three elementary, fully reproducible quantitative bounds bridging holographic quantum error correction, gravitational entanglement witnesses, and crossed-product observer algebras:
-(1)~\emph{Deterministic Feshbach--Schur IR protection}: for gapped Hermitian bipartite Hamiltonians $H = H_O \otimes I_E + \Delta_{\mathrm{UV}} I_O \otimes H_E + g H_{\mathrm{int}}$, the infrared Gram-matrix distortion under ground-sector projection satisfies $\|I_{d_O} - U_{\mathrm{IR}}^\dagger P_0 U_{\mathrm{IR}}\|_2 \le (|g|\|Q_0 H_{\mathrm{int}}\|_2 / \gamma)^2$ whenever $\gamma = \Delta_{\mathrm{UV}} - \delta_O - |g|\|H_{\mathrm{int}}\|_2 > 0$, yielding an explicit $r_*(d_B) \propto d_B^{-1/4}$ crossover coupling against the Haar-random scrambling variance of Akers et al.~\cite{Akers2022}.
-(2)~\emph{Exact two-qubit Bose--Marletto--Vedral (BMV) PPT threshold under independent dephasing}: symbolic Chebyshev factorization of $\det(\rho^{T_B})$ establishes the necessary and sufficient entanglement threshold $V_{\mathrm{crit}}^{\mathrm{PPT}}(\Delta\phi) = \sqrt{1+\sin^2(\Delta\phi/2)} - \sin(\Delta\phi/2)$, equivalently $\sigma_{\phi,\mathrm{crit}}^{\mathrm{PPT}}(\Delta\phi) = \sqrt{2\,\arcsinh(\sin(\Delta\phi/2))}$, which improves by an exact factor of $\sqrt{2}$ in the small-phase regime over a standard two-correlator Pauli witness, alongside unital and non-unital Petz / Junge--Renner--Sutter--Wilde--Winter (JRSWW) recovery checks.
-(3)~\emph{Exact single-seam identity for discrete Fourier transform (DFT) crossed-product regularization}: on an $N_C$-level finite clock register, the commutator error of a dressed patch observable isolates strictly to the $k = N_C - 1 \mapsto 0$ periodic wrap-around seam, vanishing identically for commensurable spectra and decaying as $O(N_C^{-1/4} e^{-\pi N_C / 4})$ (down to $1.32 \times 10^{-22}$ at $N_C = 64$) for Heisenberg-balanced Gaussian packets, alongside Schwarzschild--de Sitter / Nariai horizon benchmarks.
-We state explicit mathematical boundaries separating finite Type~I matrix approximations from continuum Type~$\mathrm{II}_1$ von Neumann algebras and AdS/CFT holographic dualities.
+We present an executable Python/SymPy/SciPy verification and benchmark suite assembling published literature checks alongside three elementary finite-dimensional observations in holographic quantum information, gravitational entanglement witnesses, and observer-clock dressing:
+(1)~\emph{Gapped subspace stability} (Lemma~\ref{lem:ir}): for Hermitian bipartite Hamiltonians $H = H_O \otimes I_E + \Delta_{\mathrm{UV}} I_O \otimes H_E + g H_{\mathrm{int}}$ ($g \in \mathbb{R}$), the one-sided Sylvester Davis--Kahan inequality bounds infrared Gram distortion by $\|I_{d_O} - U_{\mathrm{IR}}^\dagger P_0 U_{\mathrm{IR}}\|_2 \le (|g|\|Q_0 H_{\mathrm{int}}\|_2 / \gamma)^2$ whenever $\gamma = \Delta_{\mathrm{UV}} - \delta_O - |g|\|H_{\mathrm{int}}\|_2 > 0$, verified across $500$ random fuzz instances (sharpness ratio up to $0.9996$) and compared illustratively against single-vector Haar fluctuations of Akers et al.~\cite{Akers2022}.
+(2)~\emph{Closed-form dephased BMV PPT threshold} (Proposition~\ref{prop:bmv}): symbolic Chebyshev factorization of $\det(\rho^{T_B})$ yields the exact entanglement ceiling $V_{\mathrm{crit}}^{\mathrm{PPT}}(\Delta\phi) = \sqrt{1+\sin^2(\Delta\phi/2)} - \sin(\Delta\phi/2)$ and confirms that the symmetric three-correlator Pauli witness $W_3 = I - X\otimes X - Y\otimes Z - Z\otimes Y$ (spin correlation nuclear norm $\|T\|_* = V^2 + 2Vs$) saturates the full PPT boundary, whereas omitting $Z\otimes Y$ incurs a $\sqrt{2}$ small-phase penalty; we also report a $100$-state random non-unital Petz / JRSWW recovery ensemble ($800$ channel pairs, $0$ bound violations).
+(3)~\emph{Cyclic-shift discrete-clock seam identity} (Lemma~\ref{lem:clock}): on an $N_C$-level discrete clock register, a simple telescoping identity isolates dressed-observable commutator error strictly to the periodic $k = N_C - 1 \mapsto 0$ seam, vanishing for commensurable spectra and following Gaussian tail decay for localized packets, complemented by Gibbons--Hawking, CLPW, and Schwarzschild--de Sitter benchmarks.
+We emphasize explicit mathematical boundaries, notably that discrete finite-dimensional clock registers lack canonical $[q, t] = i$ Weyl pairs and do not realize continuum Type~$\mathrm{II}_1$ crossed products.
 \end{abstract}
 
 \section{Introduction and Scope}
-Finite-dimensional toy models play an indispensable diagnostic role in quantum gravity and holographic quantum information: they strip away continuum field-theoretic divergences while preserving exact operator-algebraic, spectral, and information-theoretic mechanisms. Three active threads illustrate this strategy:
+Finite-dimensional matrix benchmarks are useful diagnostics in quantum gravity and quantum information because they make spectral, algebraic, and statistical identities directly executable without continuum field-theoretic subtleties. This note documents a compact benchmark repository covering three areas:
 \begin{enumerate}
-\item \emph{Non-isometric holographic encodings}~\cite{Akers2022} and \emph{quantum error-correcting subregion duality}~\cite{ADH2015,KnillLaflamme1997}, contrasting scrambled black-hole interior maps ($O(d_B^{-1/2})$ norm variance) with weak-field effective subspaces protected by an ultraviolet gap.
-\item \emph{Entanglement-based witnesses of gravitational interaction}~\cite{BMV2017,MV2017} under realistic phase dephasing, together with approximate channel inversion via Petz transpose and rotated recovery maps~\cite{Petz1986,BarnumKnill2002,JRSWW2018}.
-\item \emph{Observer-dressed algebras in de Sitter space}~\cite{GibbonsHawking1977,Witten2022,CLPW2023}, where adjoining a clock shifts an otherwise trivial or Type~$\mathrm{III}_1$ patch algebra into a gauge-invariant crossed product admitting a generalized entropy functional.
+\item \emph{Non-isometric encodings and gapped effective subspaces}~\cite{Akers2022,ADH2015,KnillLaflamme1997}, contrasting Haar-random interior scrambling with standard gapped subspace perturbation bounds.
+\item \emph{Dephased gravitational entanglement witnesses}~\cite{BMV2017,MV2017,NguyenBernards2020,Chevalier2020,Krisnanda2020,Rijavec2021,Tilly2021} and approximate channel inversion via Petz transpose and rotated recovery maps~\cite{Petz1986,BarnumKnill2002,JRSWW2018}.
+\item \emph{Observer-dressed algebras in de Sitter space}~\cite{GibbonsHawking1977,Witten2022,CLPW2023}, pairing continuum symbolic benchmarks with a simple discrete-clock matrix check.
 \end{enumerate}
 
-To make quantitative claims in these three areas immediately checkable by an independent reader, we built a self-contained Python/SymPy/SciPy verification repository whose scripts assert published literature benchmarks first and then test three finite-dimensional matrix theorems to machine precision ($< 10^{-12}$) in roughly $3.3\;\mathrm{s}$ total runtime.
+The accompanying scripts verify exact algebraic and matrix identities to numerical tolerance ($< 10^{-12}$) separately from Monte Carlo and random-ensemble statistical checks (e.g., $1.6\%\text{--}3.1\%$ sampling uncertainty at $N_{\mathrm{mc}} = 1500$, and $100$-state channel distributions) in $\approx 4.3\;\mathrm{s}$ total runtime.
 
 \paragraph{Explicit Non-Claims.}
-Precision of scope is central to this note:
-(i)~all matrix realizations in Section~\ref{sec:clpw} act on finite-dimensional Type~$\mathrm{I}$ Hilbert spaces and do \emph{not} derive the continuum hyperfinite Type~$\mathrm{II}_1$ factor of Chandrasekaran--Longo--Penington--Witten (CLPW)~\cite{CLPW2023};
-(ii)~we do \emph{not} claim AdS/CFT duality, an infinite-volume lattice continuum limit, a derivation of the cosmological constant $\Lambda$, or a microstate count of $S_{\mathrm{GH}} \approx 3.31 \times 10^{122}$; and
-(iii)~weak-field Feshbach--Schur stability does not preclude strong-field black-hole interior scrambling when $g/\Delta_{\mathrm{UV}} \gtrsim O(1)$.
+We state the scope strictly:
+(i)~Lemma~\ref{lem:ir} and Lemma~\ref{lem:clock} are elementary applications of Davis--Kahan perturbation theory and telescoping sums, not new mathematical breakthroughs; Proposition~\ref{prop:bmv} provides a convenient closed-form two-qubit parameterization of a standard PPT boundary;
+(ii)~finite-dimensional clock matrices on $\mathbb{C}^{N_C}$ act on Type~$\mathrm{I}$ algebras, construct no constraint algebra, and cannot satisfy canonical commutation relations $[q, t] = i$, so they do \emph{not} form a continuum CLPW Type~$\mathrm{II}_1$ crossed product~\cite{CLPW2023};
+(iii)~no AdS/CFT duality, infinite-volume continuum limit, derivation of $\Lambda$, or microstate count of $S_{\mathrm{GH}} \approx 3.31 \times 10^{122}$ is claimed; and
+(iv)~full non-isometric Haar operators satisfy $\|V^\dagger V - I_{\mathrm{eff}}\|_2 = O(1)$ due to $\ker V \neq \{0\}$, so comparisons against Haar single-vector norm variance are illustrative only.
 
-\section{Non-Isometric Encodings and Deterministic IR Protection}
+\section{Gapped Subspace Stability vs.\ Non-Isometric Haar Scrambling}
 \label{sec:ir}
 
-\subsection{Literature Benchmarks: Haar Scrambling, Qutrit Erasure, and Rank--Nullity}
-Let $U \in \mathrm{U}(D)$ with $D = d_B d_P = d_{\mathrm{eff}} d_f$, and consider the post-selected encoding $V = \sqrt{d_P}\,(\langle 0|_P \otimes I_B)\, U\, (|0\rangle_f \otimes I_{\mathrm{eff}}) : \mathcal{H}_{\mathrm{eff}} \to \mathcal{H}_B$ of Akers et al.~\cite{Akers2022}. Evaluating the exact $\mathrm{U}(D)$ 2-design Weingarten moments symbolically in SymPy yields, for unit kets $|\psi\rangle, |\phi\rangle$ with $\langle\psi|\phi\rangle = 0$,
+\subsection{Literature Checks and 2-Design Weingarten Evaluation}
+In the isometric error-correcting benchmark of Almheiri--Dong--Harlow~\cite{ADH2015}, the $[[3, 1, 2]]_3$ qutrit code $W_{\mathrm{ADH}} : \mathbb{C}^3 \to (\mathbb{C}^3)^{\otimes 3}$ satisfies isometry to $3.85 \times 10^{-16}$, the single-qutrit Knill--Laflamme condition~\cite{KnillLaflamme1997} to $1.92 \times 10^{-16}$, zero single-site mutual information $I(R:Q_s) < 4.45 \times 10^{-16}$ on maximally entangled reference states, and exact two-qutrit unitary wedge recovery $F = 1.0$. Explicit matrix SVD confirms that $\Tr_E : \mathcal{B}(\mathbb{C}^4 \otimes \mathbb{C}^4) \to \mathcal{B}(\mathbb{C}^4)$ has operator-space rank $16$ and nullity $240$ (all nonzero singular values equal to $\sqrt{4} = 2$), and the Feshbach--Schur resolvent identity holds to $5.03 \times 10^{-16}$.
+
+Motivated by the Haar-random post-selected code $V = \sqrt{d_P}\,(\langle 0|_P \otimes I_B)\, U\, (|0\rangle_f \otimes I_{\mathrm{eff}}) : \mathcal{H}_{\mathrm{eff}} \to \mathcal{H}_B$ ($D = d_B d_P = d_{\mathrm{eff}} d_f$) of Akers et al.~\cite{Akers2022}, evaluating the $\mathrm{U}(D)$ 2-design Weingarten moments symbolically in SymPy gives, for orthonormal kets $|\psi\rangle, |\phi\rangle$,
 \begin{equation}
 \mathrm{Var}_U\!\left(\|V|\psi\rangle\|_2^2\right) = \frac{d_P - 1}{d_B d_P + 1},
 \qquad
 \mathbb{E}_U\!\left[\bigl|\langle\psi|V^\dagger V|\phi\rangle\bigr|^2\right] = \frac{d_B d_P (d_P - 1)}{d_B^2 d_P^2 - 1}.
 \end{equation}
-For $(d_B, d_P, d_{\mathrm{eff}}, d_f) = (8, 8, 16, 4)$ ($D = 64$), a $1500$-sample Haar Monte Carlo ensemble reproduces the exact expectation $1.0$ ($0.99632$), diagonal variance $0.107692$ ($0.105966$, relative error $1.60\%$), and off-diagonal overlap squared $0.109402$ ($0.106006$, relative error $3.10\%$).
+At $(d_B, d_P, d_{\mathrm{eff}}, d_f) = (8, 8, 16, 4)$ ($D = 64$), a $1500$-sample Haar Monte Carlo ensemble reproduces the exact expectation $1.0$ ($0.99632$), diagonal variance $0.107692$ ($0.105966$, relative error $1.60\%$), and off-diagonal second moment $0.109402$ ($0.106006$, relative error $3.10\%$).
 
-In the isometric error-correcting benchmark of Almheiri--Dong--Harlow~\cite{ADH2015}, the $[[3, 1, 2]]_3$ qutrit code $W_{\mathrm{ADH}} : \mathbb{C}^3 \to (\mathbb{C}^3)^{\otimes 3}$ satisfies isometry to $3.85 \times 10^{-16}$, the single-qutrit Knill--Laflamme condition~\cite{KnillLaflamme1997} to $1.92 \times 10^{-16}$, zero single-site mutual information $I(R:Q_s) < 4.45 \times 10^{-16}$ on maximally entangled reference states, and exact two-qutrit unitary wedge recovery $F = 1.0$. For reduced-state maps, explicit matrix SVD confirms that $\Tr_E : \mathcal{B}(\mathbb{C}^4 \otimes \mathbb{C}^4) \to \mathcal{B}(\mathbb{C}^4)$ has operator-space rank $16$ and nullity $240$ (all nonzero singular values equal to $\sqrt{4} = 2$), while generic state projections $V : \mathbb{C}^{64} \to \mathbb{C}^8$ exhibit $\dim\ker V = 56$.
-
-\subsection{Theorem 1: Deterministic Feshbach--Schur / Davis--Kahan Bound}
-Non-isometric dimension reduction ($d_{\mathrm{in}} > d_{\mathrm{out}}$) need not scramble infrared (IR) inner products when low-energy states are separated from ultraviolet (UV) degrees of freedom by an energy gap.
-
-\begin{theorem}[Deterministic IR Subspace Preservation]
-\label{thm:ir}
+\subsection{Lemma 1: One-Sided Sylvester Davis--Kahan IR Bound}
+\begin{lemma}[Deterministic IR Subspace Preservation]
+\label{lem:ir}
 Let $\mathcal{H} = \mathcal{H}_O \otimes \mathcal{H}_E$ ($\dim\mathcal{H}_O = d_O$, $\dim\mathcal{H}_E = d_E$) carry the Hermitian Hamiltonian
 \begin{equation}
 H = H_0 + g H_{\mathrm{int}}, \qquad H_0 = H_O \otimes I_E + \Delta_{\mathrm{UV}}\, I_O \otimes H_E, \qquad g \in \mathbb{R},\; H_{\mathrm{int}} = H_{\mathrm{int}}^\dagger,
@@ -86,35 +84,35 @@ where $H_E |0\rangle_E = 0$ is a non-degenerate ground state with excited eigenv
 \bigl\|I_{d_O} - U_{\mathrm{IR}}^\dagger P_0 U_{\mathrm{IR}}\bigr\|_2
 = \bigl\|\sin\Theta(P_0, P_{\mathrm{IR}})\bigr\|_2^2
 \le \left(\frac{|g|\,\|Q_0 H_{\mathrm{int}}\|_2}{\Delta_{\mathrm{UV}} - \delta_O - |g|\,\|H_{\mathrm{int}}\|_2}\right)^{\!2}.
-\label{eq:thm1}
+\label{eq:lem1}
 \end{equation}
-\end{theorem}
+\end{lemma}
 
 \begin{proof}
-Let $W_0 = I_O \otimes |0\rangle_E$ so that $W_0 W_0^\dagger = P_0$ and $W_0^\dagger W_0 = I_{d_O}$. Since the singular values of $W_0^\dagger U_{\mathrm{IR}}$ are $\cos\theta_k$ ($k=1,\dots,d_O$) for the principal angles $\Theta(P_0, P_{\mathrm{IR}})$~\cite{Bhatia1997}, the matrix $I_{d_O} - U_{\mathrm{IR}}^\dagger P_0 U_{\mathrm{IR}} = I_{d_O} - (W_0^\dagger U_{\mathrm{IR}})^\dagger (W_0^\dagger U_{\mathrm{IR}})$ has eigenvalues $\sin^2\theta_k \ge 0$, proving the left equality in~\eqref{eq:thm1}. By Weyl's monotonicity inequality, the $d_O$ lowest eigenvalues of $H$ lie in $(-\infty, b]$ with $b := \lambda_{\max}(H_O) + |g|\,\|H_{\mathrm{int}}\|_2$, whereas $\sigma(H_0|_{Q_0}) \subset [\lambda_{\min}(H_O) + \Delta_{\mathrm{UV}}, \infty) = [b + \gamma, \infty)$. Applying the Davis--Kahan $\sin\Theta$ theorem~\cite{DavisKahan1970,Bhatia1997} to $Q_0 (H - H_0) P_{\mathrm{IR}} = g Q_0 H_{\mathrm{int}} P_{\mathrm{IR}}$ yields $\|\sin\Theta(P_0, P_{\mathrm{IR}})\|_2 = \|Q_0 P_{\mathrm{IR}}\|_2 \le |g|\,\|Q_0 H_{\mathrm{int}} P_{\mathrm{IR}}\|_2/\gamma \le |g|\,\|Q_0 H_{\mathrm{int}}\|_2/\gamma$, and squaring gives~\eqref{eq:thm1}.
+By Weyl's monotonicity inequality, the lowest $d_O$ eigenvalues of $H$ satisfy $\sigma(H|_{P_{\mathrm{IR}}}) \subset (-\infty, b]$ with $b := \lambda_{\max}(H_O) + |g|\,\|H_{\mathrm{int}}\|_2$ (and when $\Delta_{\mathrm{UV}} - \delta_O - 2|g|\,\|H_{\mathrm{int}}\|_2 > 0$, $P_{\mathrm{IR}}$ is uniquely separated from $\lambda_{d_O+1}(H)$), while $\sigma(H_0|_{Q_0}) \subset [\lambda_{\min}(H_O) + \Delta_{\mathrm{UV}}, \infty) = [b + \gamma, \infty)$. Let $W_0 = I_O \otimes |0\rangle_E$ ($W_0 W_0^\dagger = P_0$, $W_0^\dagger W_0 = I_{d_O}$). Since the singular values of $W_0^\dagger U_{\mathrm{IR}}$ are $\cos\theta_k$ for the principal angles $\Theta(P_0, P_{\mathrm{IR}})$~\cite{Bhatia1997}, $I_{d_O} - U_{\mathrm{IR}}^\dagger P_0 U_{\mathrm{IR}}$ has eigenvalues $\sin^2\theta_k \ge 0$, giving the left equality in~\eqref{eq:lem1}. Applying the one-sided Sylvester variant of the Davis--Kahan $\sin\Theta$ theorem~\cite{DavisKahan1970,Bhatia1997} to $Q_0 (H - H_0) P_{\mathrm{IR}} = g Q_0 H_{\mathrm{int}} P_{\mathrm{IR}}$ gives $\|\sin\Theta(P_0, P_{\mathrm{IR}})\|_2 = \|Q_0 P_{\mathrm{IR}}\|_2 \le |g|\,\|Q_0 H_{\mathrm{int}} P_{\mathrm{IR}}\|_2/\gamma \le |g|\,\|Q_0 H_{\mathrm{int}}\|_2/\gamma$, and squaring yields~\eqref{eq:lem1}.
 \end{proof}
 
-In a two-level reduction, SymPy exact diagonalization yields $\delta_{\mathrm{IR}}(r) = \frac{1}{2}\bigl(1 - (1 + 4r^2)^{-1/2}\bigr) = r^2 - 3r^4 + O(r^6)$ for $r = g/\Delta_{\mathrm{UV}}$. Figure~\ref{fig:fig1}(a) verifies Theorem~\ref{thm:ir} across generic $4\times 4$ ($16\mathrm{D}$) and $8\times 4$ ($32\mathrm{D}$) bipartite Hamiltonians ($\Delta_{\mathrm{UV}} = 10$, $\delta_O = 1.0$, $\|H_{\mathrm{int}}\|_2 = \|Q_0 H_{\mathrm{int}}\|_2 = 1.0$), confirming quadratic $r^2$ scaling ($24.895\times$ between $r = 0.01$ and $r = 0.05$). Comparing the deterministic defect $\delta_{\mathrm{IR}} \propto r^2$ against the Haar standard deviation $\sigma_{\mathrm{Haar}}(d_B, d_P) = \sqrt{(d_P - 1)/(d_B d_P + 1)} \propto d_B^{-1/2}$ ($d_P = 8$) yields the crossover coupling $r_*(d_B) \propto d_B^{-1/4}$ shown in Figure~\ref{fig:fig1}(b), with $r_* d_B^{1/4} = 1.355$ at $d_B = 2048$.
+A $500$-instance random fuzz check (covering degenerate $H_O$, negative $g$, and pure $P_0\text{--}Q_0$ couplings) records zero violations of~\eqref{eq:lem1} and reaches sharpness ratio $0.999646$. Figure~\ref{fig:fig1}(a) verifies~\eqref{eq:lem1} on $16\mathrm{D}$ ($4\times 4$) and $32\mathrm{D}$ ($8\times 4$) sweeps ($\Delta_{\mathrm{UV}}=10$, quadratic scaling $24.895\times$ from $r=0.01$ to $r=0.05$). Figure~\ref{fig:fig1}(b) shows an illustrative comparison equating single-vector $16\mathrm{D}$ distortion to the single-vector Haar standard deviation $\sigma_{\mathrm{Haar}}(d_B, 8) = \sqrt{7/(8d_B + 1)} \propto d_B^{-1/2}$; by construction, equating $r^2 \propto d_B^{-1/2}$ gives $r_*(d_B) \propto d_B^{-1/4}$ ($r_* d_B^{1/4} = 1.355$ for this $4\times 4$ model at $d_B = 2048$), whereas the full Haar operator norm satisfies $\|V^\dagger V - I_{\mathrm{eff}}\|_2 = O(1)$.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{fig1_ir_protection_vs_haar_crossover.pdf}
-\caption{(a)~Deterministic IR Gram distortion $\|I_{d_O} - U_{\mathrm{IR}}^\dagger P_0 U_{\mathrm{IR}}\|_2$ for $16\mathrm{D}$ and $32\mathrm{D}$ gapped systems bounded strictly by Theorem~\ref{thm:ir}, contrasted with the $O(d_B^{-1/2})$ Haar variance of Akers et al.~\cite{Akers2022}. (b)~Crossover coupling $r_*(d_B)$ scaling asymptotically as $d_B^{-1/4}$.}
+\caption{(a)~Deterministic IR Gram distortion $\|I_{d_O} - U_{\mathrm{IR}}^\dagger P_0 U_{\mathrm{IR}}\|_2$ for $16\mathrm{D}$ and $32\mathrm{D}$ gapped systems bounded by Lemma~\ref{lem:ir}, plotted alongside single-vector Haar fluctuation $\sigma_{\mathrm{Haar}}$. (b)~Illustrative single-vector scale $r_*(d_B)$ equating model IR distortion to $\sigma_{\mathrm{Haar}}(d_B, 8)$.}
 \label{fig:fig1}
 \end{figure}
 
-\section{Exact BMV Dephasing Threshold and Petz Recovery}
+\section{Closed-Form BMV Dephasing Threshold and Petz Recovery Ensemble}
 \label{sec:bmv}
 
 Consider two test masses whose spatial superpositions accumulate a gravitationally induced controlled phase $\Delta\phi \in (0, \pi]$ in the Bose--Marletto--Vedral (BMV) protocol~\cite{BMV2017,MV2017}:
 \begin{equation}
 |\psi(\Delta\phi)\rangle = \frac{1}{2}\bigl(|00\rangle + e^{i\Delta\phi}|01\rangle + |10\rangle + |11\rangle\bigr).
 \end{equation}
-Open-system dephasing dynamics and witness robustness for this protocol have been analyzed extensively using master equations, first-order threshold expansions, and numerical partial-transpose bounds~\cite{NguyenBernards2020,Chevalier2020,Rijavec2021}. Here we complement those analyses with an exact closed-form PPT boundary for arbitrary $\Delta\phi \in (0, \pi]$. Independent Gaussian phase jitter $\Delta\theta_j \sim \mathcal{N}(0, \sigma_\phi^2)$ on each qubit implements the single-qubit $Z$-dephasing channel $\mathcal{E}_V(\tau) = (1-p)\tau + p Z\tau Z$ with visibility $V = e^{-\sigma_\phi^2/2} \in (0, 1]$ and flip probability $p = (1-V)/2$, producing the two-qubit state $\rho(\Delta\phi, V) = \mathcal{E}_V^{\otimes 2}(|\psi(\Delta\phi)\rangle\langle\psi(\Delta\phi)|)$ with entries $\rho_{ab,cd} = \psi_{ab}\psi_{cd}^*\, V^{\mathbf{1}[a\neq c] + \mathbf{1}[b\neq d]}$.
+Open-system dephasing dynamics, negativity thresholds, and witness robustness for gravitationally induced entanglement have been studied extensively via master equations, perturbative expansions, and numerical partial-transpose bounds~\cite{NguyenBernards2020,Chevalier2020,Krisnanda2020,Rijavec2021,Tilly2021}. Here we record a convenient closed-form two-qubit parameterization under independent single-qubit $Z$-dephasing $\mathcal{E}_V(\tau) = (1-p)\tau + p Z\tau Z$, where $V = e^{-\sigma_\phi^2/2} \in (0, 1]$ is the phase-jitter visibility and $p = (1-V)/2$, producing $\rho(\Delta\phi, V) = \mathcal{E}_V^{\otimes 2}(|\psi(\Delta\phi)\rangle\langle\psi(\Delta\phi)|)$ with $\rho_{ab,cd} = \psi_{ab}\psi_{cd}^*\, V^{\mathbf{1}[a\neq c] + \mathbf{1}[b\neq d]}$.
 
-\begin{theorem}[Exact Dephased BMV PPT Threshold]
-\label{thm:bmv}
-Let $s := \sin(\Delta\phi / 2) \in (0, 1]$ for $\Delta\phi \in (0, \pi]$. The partial transpose $\rho(\Delta\phi, V)^{T_B}$ satisfies the exact polynomial determinant factorization
+\begin{proposition}[Closed-Form Dephased BMV PPT Threshold and Pauli Witnesses]
+\label{prop:bmv}
+Let $s := \sin(\Delta\phi / 2) \in (0, 1]$ for $\Delta\phi \in (0, \pi]$. The partial transpose $\rho(\Delta\phi, V)^{T_B}$ satisfies the exact polynomial factorization
 \begin{equation}
 256\,\det\!\bigl(\rho(\Delta\phi, V)^{T_B}\bigr) = -(1 + 2Vs - V^2)(V^2 + 2Vs - 1)\bigl((1 - V^2)^2 + 4V^2 s^2\bigr).
 \label{eq:det_pt}
@@ -126,37 +124,40 @@ V > V_{\mathrm{crit}}^{\mathrm{PPT}}(\Delta\phi) = \sqrt{1 + \sin^2\!\frac{\Delt
 \sigma_\phi < \sigma_{\phi,\mathrm{crit}}^{\mathrm{PPT}}(\Delta\phi) = \sqrt{2\,\arcsinh\!\left(\sin\frac{\Delta\phi}{2}\right)}.
 \label{eq:bmv_ppt}
 \end{equation}
-Moreover, transforming by the diagonal local unitary $U_A \otimes U_B = \mathrm{diag}(1, e^{i\Delta\phi/2}) \otimes \mathrm{diag}(1, e^{-i\Delta\phi/2})$ (which commutes with $\mathcal{E}_V^{\otimes 2}$) to the symmetric phase gauge $|\psi_{\mathrm{sym}}\rangle = \frac{1}{2}(|00\rangle + e^{i\Delta\phi/2}|01\rangle + e^{i\Delta\phi/2}|10\rangle + |11\rangle)$, the separable two-correlator Pauli witness $W_2 = I \otimes I - X \otimes X - Y \otimes Z$ detects entanglement iff $\Tr(W_2\rho_{\mathrm{sym}}) = 1 - (V^2 + V s) < 0$, i.e.,
+In the locally $Z$-equivalent symmetric phase gauge $|\psi_{\mathrm{sym}}\rangle = (U_A \otimes U_B)|\psi(\Delta\phi)\rangle = \frac{1}{2}(|00\rangle + e^{i\Delta\phi/2}|01\rangle + e^{i\Delta\phi/2}|10\rangle + |11\rangle)$ ($U_A = \mathrm{diag}(1, e^{i\Delta\phi/2})$, $U_B = \mathrm{diag}(1, e^{-i\Delta\phi/2})$), the $3\times 3$ spin correlation tensor $T_{ij} := \Tr\bigl((\sigma_i\otimes \sigma_j)\rho_{\mathrm{sym}}\bigr)$ is
 \begin{equation}
-V > V_{\mathrm{crit}}^{\mathrm{Pauli2}}(\Delta\phi) = \frac{\sqrt{4 + \sin^2(\Delta\phi/2)} - \sin(\Delta\phi/2)}{2},
+T = \begin{pmatrix} V^2 & 0 & 0 \\ 0 & 0 & Vs \\ 0 & Vs & 0 \end{pmatrix},
+\qquad
+\|T\|_* = V^2 + 2Vs.
+\label{eq:corr_tensor}
 \end{equation}
-exhibiting an exact noise-tolerance ratio $\sigma_{\phi,\mathrm{crit}}^{\mathrm{PPT}} / \sigma_{\phi,\mathrm{crit}}^{\mathrm{Pauli2}} \to \sqrt{2}$ as $\Delta\phi \to 0^+$.
-\end{theorem}
+Hence the separable three-correlator witness $W_3 = I\otimes I - X\otimes X - Y\otimes Z - Z\otimes Y$ (equivalently $\|T\|_* > 1$) achieves the exact PPT ceiling~\eqref{eq:bmv_ppt}, whereas omitting $Z\otimes Y$ to form the incomplete two-correlator witness $W_2 = I\otimes I - X\otimes X - Y\otimes Z$ yields $\Tr(W_2\rho_{\mathrm{sym}}) = 1 - (V^2 + Vs)$ and threshold $V_{\mathrm{crit}}^{W_2} = \frac{1}{2}(\sqrt{4+s^2}-s)$, incurring a $\sqrt{2}$ noise-tolerance penalty as $\Delta\phi \to 0^+$ strictly from dropping the $Z\otimes Y$ term.
+\end{proposition}
 
 \begin{proof}
-Because $\rho_{ab,cd}^{T_B} = \rho_{ad,cb}$ is a polynomial in $u = e^{i\Delta\phi}$, $u^{-1}$, and $V$, invariance under $u \leftrightarrow u^{-1}$ expresses $256\det(\rho^{T_B})$ in Chebyshev polynomials $T_k(\cos\Delta\phi)$ with $\cos\Delta\phi = 1 - 2s^2$, which factors identically into~\eqref{eq:det_pt} (verified symbolically in SymPy). For $V \in (0, 1]$ and $s \in (0, 1]$, both $1 - V^2 + 2Vs > 0$ and $(1-V^2)^2 + 4V^2 s^2 > 0$. By Peres--Horodecki~\cite{Peres1996,Horodecki1996} and Sanpera--Tarrach--Vidal~\cite{Sanpera1998}, a two-qubit state is entangled iff $\rho^{T_B}$ has a negative eigenvalue, and $\rho^{T_B}$ has at most one negative eigenvalue (with $\Tr\,\rho^{T_B} = 1$). Because $\rho(\Delta\phi, 0)^{T_B} = I_4/4 > 0$ and $\det(\rho^{T_B}) > 0$ throughout $V \in [0, V_{\mathrm{crit}}^{\mathrm{PPT}})$, eigenvalue continuity forbids any eigenvalue from vanishing or turning negative prior to $V = V_{\mathrm{crit}}^{\mathrm{PPT}}$, ruling out any degenerate $\lambda_1 < 0, \lambda_2 = 0$ pathology. Thus $\lambda_{\min}(\rho^{T_B}) < 0 \iff \det(\rho^{T_B}) < 0 \iff V^2 + 2Vs - 1 > 0$, yielding $V > \sqrt{1+s^2} - s = (\sqrt{1+s^2} + s)^{-1} = e^{-\arcsinh(s)}$ and hence~\eqref{eq:bmv_ppt}. For $W_2$, every product state satisfies $|\langle X\rangle_A\langle X\rangle_B + \langle Y\rangle_A\langle Z\rangle_B| \le (\langle X\rangle_A^2 + \langle Y\rangle_A^2)^{1/2}(\langle X\rangle_B^2 + \langle Z\rangle_B^2)^{1/2} \le 1$, so $\Tr(W_2\rho_{\mathrm{sep}}) \ge 0$ for all separable states, whereas $\Tr\bigl((X\otimes X + Y\otimes Z)\rho_{\mathrm{sym}}\bigr) = V^2 + Vs$. Expanding $\arcsinh(s) = s + O(s^3)$ vs.\ $-2\ln V_{\mathrm{crit}}^{\mathrm{Pauli2}} = s + O(s^2)$ gives $\sigma_{\phi,\mathrm{crit}}^{\mathrm{PPT}} \sim \sqrt{\Delta\phi}$ and $\sigma_{\phi,\mathrm{crit}}^{\mathrm{Pauli2}} \sim \sqrt{\Delta\phi/2}$ as $\Delta\phi \to 0^+$.
+Invariance of $\det(\rho^{T_B})$ under $u = e^{i\Delta\phi} \leftrightarrow u^{-1}$ reduces the determinant to Chebyshev polynomials in $\cos\Delta\phi = 1 - 2s^2$, which factors identically into~\eqref{eq:det_pt} (verified symbolically in SymPy). For $V \in (0, 1]$ and $s \in (0, 1]$, both $1 - V^2 + 2Vs > 0$ and $(1-V^2)^2 + 4V^2 s^2 > 0$. By Peres--Horodecki~\cite{Peres1996,Horodecki1996} and Sanpera--Tarrach--Vidal~\cite{Sanpera1998} (at most one negative eigenvalue for two-qubit $\rho^{T_B}$, and $\rho(\Delta\phi, 0)^{T_B} = I_4/4 > 0$), $\lambda_{\min}(\rho^{T_B}) < 0 \iff \det(\rho^{T_B}) < 0 \iff V^2 + 2Vs - 1 > 0$, giving $V > \sqrt{1+s^2} - s = e^{-\arcsinh(s)}$ and~\eqref{eq:bmv_ppt}. Diagonal local unitaries $U_A, U_B$ commute with $\mathcal{E}_V^{\otimes 2}$; direct evaluation in SymPy yields~\eqref{eq:corr_tensor}. On any product state with Bloch vectors $\|\mathbf{a}\|_2, \|\mathbf{b}\|_2 \le 1$, $\langle X\otimes X + Y\otimes Z + Z\otimes Y\rangle = \mathbf{a}^T R \mathbf{b} \le 1$ since $R = \mathrm{diag}(1, \sigma_x) \in \mathrm{O}(3)$, so $\Tr(W_3\rho_{\mathrm{sep}}) \ge 0$ universally, while $\Tr(W_3\rho_{\mathrm{sym}}) = 1 - (V^2 + 2Vs) < 0$ matches~\eqref{eq:bmv_ppt} identically. Expanding $-2\ln V_{\mathrm{crit}}$ gives $\sigma_{\phi,\mathrm{crit}}^{\mathrm{PPT}} \sim \sqrt{\Delta\phi}$ vs.\ $\sigma_{\phi,\mathrm{crit}}^{W_2} \sim \sqrt{\Delta\phi/2}$ as $\Delta\phi \to 0^+$.
 \end{proof}
 
-Table~\ref{tab:bmv} lists exact critical thresholds across $\Delta\phi \in [\pi/12, \pi]$ (with numerical $\lambda_{\min}(\rho^{T_B})$ vanishing at the boundary to $1.50 \times 10^{-16}$). At $\Delta\phi = \pi$, $V_{\mathrm{crit}}^{\mathrm{PPT}} = \sqrt{2} - 1 \approx 0.414214$ ($\sigma_{\phi,\mathrm{crit}}^{\mathrm{PPT}} \approx 1.327685\;\mathrm{rad}$) vs.\ the golden-ratio reciprocal $V_{\mathrm{crit}}^{\mathrm{Pauli2}} = (\sqrt{5}-1)/2 \approx 0.618034$.
+Table~\ref{tab:bmv} confirms exact parity between the closed-form PPT boundary, $W_3$ ($\|T\|_* = 1$ to machine precision), and numerical $\lambda_{\min}(\rho^{T_B}) = 0$ (error $\le 1.50 \times 10^{-16}$). At $\Delta\phi = \pi$, $V_{\mathrm{crit}}^{\mathrm{PPT}} = V_{\mathrm{crit}}^{W_3} = \sqrt{2} - 1 \approx 0.414214$ ($\sigma_{\phi,\mathrm{crit}}^{\mathrm{PPT}} \approx 1.327685\;\mathrm{rad}$), versus $V_{\mathrm{crit}}^{W_2} = (\sqrt{5}-1)/2 \approx 0.618034$.
 
-For channel inversion, SymPy gives the exact unital Petz recovery fidelity
+For channel inversion, SymPy gives the unital single-qubit dephasing Petz fidelity
 \begin{equation}
 F_{\mathrm{Petz}}\bigl(|+\rangle, \mathcal{R}_{I/2, \mathcal{E}_V}(\mathcal{E}_V(|+\rangle\langle +|))\bigr) = \sqrt{\frac{1 + e^{-\sigma_\phi^2}}{2}}.
 \end{equation}
-In Figure~\ref{fig:fig2}(b), we benchmark a non-unital four-level amplitude-relaxation channel ($\gamma \in [0.05, 0.90]$ toward $|0\rangle$) with thermal Gibbs reference $\sigma_\beta \propto e^{-\beta\,\mathrm{diag}(0,1,2,3)}$ ($\beta = 1.0$). The Petz map preserves $\sigma_\beta$ to $1.15 \times 10^{-16}$ and outperforms the unrecovered channel for all $\gamma \ge 0.15$ (improving fidelity from $0.7759$ to $0.8653$ at $\gamma = 0.90$), while the universal JRSWW rotated-Petz bound $F(\rho, \mathcal{R}_{\mathrm{rot}}(\mathcal{E}(\rho))) \ge e^{-\Delta D / 2}$~\cite{JRSWW2018} holds strictly across the entire sweep (including at $\gamma = 0.05$, where $\mathcal{E}(\sigma_\beta) \neq \sigma_\beta$ leaves $F_{\mathrm{raw}} = 0.998838$ marginally above $F_{\mathrm{Petz}} = 0.998710$).
+To benchmark non-unital recovery without single-state bias, Figure~\ref{fig:fig2}(b) evaluates a $100$-state random ensemble ($50$ full-rank Wishart states and $50$ pure/rank-$2$ states) across $8$ relaxation rates $\gamma \in [0.05, 0.90]$ ($800$ total pairs) for a four-level amplitude-relaxation channel toward $|0\rangle$ with thermal Gibbs reference $\sigma_\beta \propto e^{-\beta\,\mathrm{diag}(0,1,2,3)}$ ($\beta = 1.0$). Across all $800$ pairs, the universal Junge--Renner--Sutter--Wilde--Winter (JRSWW) rotated-Petz bound $F(\rho, \mathcal{R}_{\mathrm{rot}}(\mathcal{E}(\rho))) \ge e^{-\Delta D / 2}$~\cite{JRSWW2018} suffers zero violations (minimum margin $0.008772$). By contrast, because $\mathcal{E}(\sigma_\beta) \neq \sigma_\beta$, the unrotated Petz map $\mathcal{R}_{\sigma_\beta}$ beats the unrecovered channel on only $43/100$ states at $\gamma = 0.05$ (median $0.9942$ vs.\ $0.9970$), rising to $65/100$ at $\gamma = 0.50$ and $70/100$ at $\gamma = 0.90$ (median $0.7828$ vs.\ $0.7161$).
 
 \begin{table}[t]
 \centering
-\caption{Exact BMV dephasing PPT threshold vs.\ two-correlator Pauli witness and boundary Petz fidelity (Theorem~\ref{thm:bmv}).}
+\caption{Exact BMV dephasing PPT = $W_3$ ($\|T\|_* = 1$) ceiling vs.\ incomplete two-correlator $W_2$ (Proposition~\ref{prop:bmv}).}
 \label{tab:bmv}
 \begin{tabular}{@{}lccccccc@{}}
 \toprule
-$\Delta\phi$ & $V_{\mathrm{crit}}^{\mathrm{PPT}}$ & $\varepsilon_{\mathrm{iso}}^{\max}$ & $\sigma_{\phi,\mathrm{crit}}^{\mathrm{PPT}}$ [rad] & $V_{\mathrm{crit}}^{\mathrm{Pauli2}}$ & $\sigma_{\phi,\mathrm{crit}}^{\mathrm{Pauli2}}$ [rad] & $\sigma^{\mathrm{PPT}}/\sigma^{\mathrm{Pauli2}}$ & $F_{\mathrm{Petz}}(|+\rangle)$ \\
+$\Delta\phi$ & $V_{\mathrm{crit}}^{\mathrm{PPT}} = V_{\mathrm{crit}}^{W_3}$ & $\|T\|_*^{\mathrm{PPT}}$ & $\sigma_{\phi,\mathrm{crit}}^{\mathrm{PPT}}$ [rad] & $V_{\mathrm{crit}}^{W_2}$ & $\sigma_{\phi,\mathrm{crit}}^{W_2}$ [rad] & $\sigma^{\mathrm{PPT}}/\sigma^{W_2}$ & $F_{\mathrm{Petz}}(|+\rangle)$ \\
 \midrule
-$\pi/12$  & 0.877956 & 0.122044 & 0.510212 & 0.936864 & 0.361156 & 1.412720 & 0.940959 \\
-$\pi/4$   & 0.688039 & 0.311961 & 0.864766 & 0.826800 & 0.616754 & 1.402123 & 0.858312 \\
-$\pi/2$   & 0.517638 & 0.482362 & 1.147588 & 0.707107 & 0.832555 & 1.378393 & 0.796225 \\
-$\pi$     & 0.414214 & 0.585786 & 1.327685 & 0.618034 & 0.981032 & 1.353355 & 0.765367 \\
+$\pi/12$  & 0.877956 & 1.000000 & 0.510212 & 0.936864 & 0.361156 & 1.412720 & 0.940959 \\
+$\pi/4$   & 0.688039 & 1.000000 & 0.864766 & 0.826800 & 0.616754 & 1.402123 & 0.858312 \\
+$\pi/2$   & 0.517638 & 1.000000 & 1.147588 & 0.707107 & 0.832555 & 1.378393 & 0.796225 \\
+$\pi$     & 0.414214 & 1.000000 & 1.327685 & 0.618034 & 0.981032 & 1.353355 & 0.765367 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -164,23 +165,23 @@ $\pi$     & 0.414214 & 0.585786 & 1.327685 & 0.618034 & 0.981032 & 1.353355 & 0.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{fig2_bmv_ppt_and_jrsww_petz.pdf}
-\caption{(a)~Exact entangled (NPT) noise ceiling $\sigma_{\phi,\mathrm{crit}}^{\mathrm{PPT}}(\Delta\phi)$ (Theorem~\ref{thm:bmv}) vs.\ the two-correlator witness $W_2$ and unital boundary Petz fidelity. (b)~Non-unital $d=4$ amplitude-relaxation fidelity under standard Petz and JRSWW rotated-Petz recovery against the universal lower bound $e^{-\Delta D/2}$.}
+\caption{(a)~Exact entangled (NPT) ceiling $\sigma_{\phi,\mathrm{crit}}^{\mathrm{PPT}}(\Delta\phi)$ achieved by the three-correlator witness $W_3$ ($\|T\|_* > 1$, Proposition~\ref{prop:bmv}), contrasted with the incomplete witness $W_2$. (b)~Non-unital $d=4$ Gibbs Petz and JRSWW recovery medians and IQRs across $100$ random states ($0/800$ JRSWW bound violations).}
 \label{fig:fig2}
 \end{figure}
 
-\section{\texorpdfstring{Finite-$N_C$}{Finite-N\_C} DFT Crossed-Product Regularization and de Sitter Benchmarks}
+\section{Discrete-Clock Seam Check and de Sitter Horizon Benchmarks}
 \label{sec:clpw}
 
 \subsection{Gibbons--Hawking, CLPW Dressing, and SdS / Nariai Benchmarks}
-Symbolic evaluation of the static-patch metric $f(r) = 1 - r^2/\ell_{\mathrm{dS}}^2$ reproduces the Gibbons--Hawking inverse temperature $\beta_{\mathrm{dS}} = 2\pi\ell_{\mathrm{dS}}$ and horizon entropy $S_{\mathrm{GH}} = \pi\ell_{\mathrm{dS}}^2 / G = 3\pi / (G\Lambda)$~\cite{GibbonsHawking1977} ($3.307213 \times 10^{122}\;\mathrm{nats}$ for Planck~2018 parameters $H_0 = 67.4\;\mathrm{km\,s^{-1}\,Mpc^{-1}}$, $\Omega_\Lambda = 0.685$). Symbolic differentiation of $a_{\mathrm{dressed}}(t) = e^{-i H t} a e^{i H t}$ confirms $[H + \hat{q}, a_{\mathrm{dressed}}(t)] = 0$ identically for all $t \in \mathbb{R}$ when $\hat{q} = -i\partial_t$~\cite{Witten2022,CLPW2023}. Furthermore, the CLPW generalized-entropy deficit across the Gamma clock family $p_{k,\alpha}(q)$ relative to the exponential maximum-entropy state $p_{\max}(q) = \beta_{\mathrm{dS}} e^{-\beta_{\mathrm{dS}} q}$ agrees between SymPy's digamma expression and adaptive quadrature to $1.03 \times 10^{-14}$. Solving the Schwarzschild--de Sitter horizon cubic $x^3 - x + 2\mu = 0$ ($x = r_{\mathrm{cosmo}}/\ell_{\mathrm{dS}}$, $\mu = Gm/\ell_{\mathrm{dS}}$) yields $\Delta S_{\mathrm{GH}}(m) = -2\pi\ell_{\mathrm{dS}} m - 2\pi G m^2 - 5\pi G^2 m^3/\ell_{\mathrm{dS}} + O(m^4)$ up to the Nariai bound $\mu_N = 1/(3\sqrt{3}) \approx 0.19245$, where $A_N / A_{\mathrm{dS}} = 1/3$ (Figure~\ref{fig:fig3}(b)).
+Symbolic evaluation of the static-patch metric $f(r) = 1 - r^2/\ell_{\mathrm{dS}}^2$ reproduces $\beta_{\mathrm{dS}} = 2\pi\ell_{\mathrm{dS}}$ and $S_{\mathrm{GH}} = \pi\ell_{\mathrm{dS}}^2 / G = 3\pi / (G\Lambda)$~\cite{GibbonsHawking1977} ($3.307213 \times 10^{122}\;\mathrm{nats}$ for Planck~2018 parameters $H_0 = 67.4\;\mathrm{km\,s^{-1}\,Mpc^{-1}}$, $\Omega_\Lambda = 0.685$). Symbolic differentiation of $a_{\mathrm{dressed}}(t) = e^{-i H t} a e^{i H t}$ confirms $[H + \hat{q}, a_{\mathrm{dressed}}(t)] = 0$ identically for all $t \in \mathbb{R}$ when $\hat{q} = -i\partial_t$~\cite{Witten2022,CLPW2023}. The CLPW generalized-entropy deficit across the Gamma clock family $p_{k,\alpha}(q)$ relative to $p_{\max}(q) = \beta_{\mathrm{dS}} e^{-\beta_{\mathrm{dS}} q}$ agrees between SymPy and adaptive quadrature to $1.03 \times 10^{-14}$. Solving the Schwarzschild--de Sitter horizon cubic $x^3 - x + 2\mu = 0$ ($x = r_{\mathrm{cosmo}}/\ell_{\mathrm{dS}}$, $\mu = Gm/\ell_{\mathrm{dS}}$) yields $\Delta S_{\mathrm{GH}}(m) = -2\pi\ell_{\mathrm{dS}} m - 2\pi G m^2 - 5\pi G^2 m^3/\ell_{\mathrm{dS}} + O(m^4)$ up to the Nariai bound $\mu_N = 1/(3\sqrt{3}) \approx 0.19245$, where $A_N / A_{\mathrm{dS}} = 1/3$ (Figure~\ref{fig:fig3}(b)).
 
-\subsection{Theorem 3: Exact Single-Seam Identity for Finite Clock Registers}
-\begin{theorem}[\texorpdfstring{Finite-$N_C$}{Finite-N\_C} DFT Crossed-Product Seam Identity]
-\label{thm:clpw}
-Let $\mathcal{H}_p = \mathbb{C}^{d_p}$ carry a Hermitian patch Hamiltonian $H$ and step $\Delta t > 0$, and let $\mathcal{H}_C = \mathbb{C}^{N_C}$ carry orthonormal clock-time basis states $\{|k\rangle\}_{k=0}^{N_C-1}$ ($k \bmod N_C$) with conjugate frequency grid $q_m = 2\pi m / (N_C \Delta t)$ via the unitary DFT $F_{m,k} = N_C^{-1/2} e^{-i 2\pi m k / N_C}$. Let $S_{\mathrm{clock}} = F^\dagger \mathrm{diag}(e^{-i q_m \Delta t}) F$ be the cyclic time shift ($S_{\mathrm{clock}}|k\rangle = |k+1 \bmod N_C\rangle$), $U_{\mathrm{shift}} := e^{-i H \Delta t} \otimes S_{\mathrm{clock}}$, and $a_{\mathrm{dressed}} := \sum_{k=0}^{N_C-1} A_k \otimes |k\rangle\langle k|$ where $A_k := e^{-i H k \Delta t} a e^{i H k \Delta t}$. Then:
+\subsection{Lemma 2: Cyclic-Shift Discrete-Clock Seam Identity}
+\begin{lemma}[Cyclic-Shift Discrete-Clock Seam Identity]
+\label{lem:clock}
+Let $\mathcal{H}_p = \mathbb{C}^{d_p}$ carry a Hermitian patch Hamiltonian $H$ and step $\Delta t > 0$, and let $\mathcal{H}_C = \mathbb{C}^{N_C}$ carry orthonormal clock-time basis states $\{|k\rangle\}_{k=0}^{N_C-1}$ ($k \bmod N_C$). Let $S_{\mathrm{clock}}$ be the unitary cyclic shift $S_{\mathrm{clock}}|k\rangle = |k+1 \bmod N_C\rangle$ (diagonalized by the unitary DFT to $e^{-i q_m \Delta t}$ with $q_m = 2\pi m/(N_C\Delta t)$), $U_{\mathrm{shift}} := e^{-i H \Delta t} \otimes S_{\mathrm{clock}}$, and $a_{\mathrm{dressed}} := \sum_{k=0}^{N_C-1} A_k \otimes |k\rangle\langle k|$ with $A_k := e^{-i H k \Delta t} a e^{i H k \Delta t}$. Then:
 \begin{enumerate}
-\item If $H$ satisfies the commensurability condition $e^{-i H N_C \Delta t} \propto I_{d_p}$, then $[U_{\mathrm{shift}}, a_{\mathrm{dressed}}] = 0$ identically on $\mathcal{H}_p \otimes \mathcal{H}_C$.
-\item For any Hermitian $H$, normalized $|\psi_p\rangle \in \mathcal{H}_p$, and arbitrary $|\chi\rangle = \sum_{k=0}^{N_C-1} \chi_k |k\rangle \in \mathcal{H}_C$, all interior sites $k = 0,\dots,N_C-2$ cancel identically and the commutator error isolates strictly to the $k = N_C - 1 \mapsto 0$ periodic wrap-around seam:
+\item If $e^{-i H N_C \Delta t} \propto I_{d_p}$ (commensurable spectrum), $[U_{\mathrm{shift}}, a_{\mathrm{dressed}}] = 0$ identically on $\mathcal{H}_p \otimes \mathcal{H}_C$.
+\item For any Hermitian $H$, normalized $|\psi_p\rangle \in \mathcal{H}_p$, and arbitrary $|\chi\rangle = \sum_{k=0}^{N_C-1} \chi_k |k\rangle \in \mathcal{H}_C$, all interior sites $k = 0,\dots,N_C-2$ telescope cleanly and the commutator norm isolates strictly to the $k = N_C - 1 \mapsto 0$ periodic seam:
 \begin{align}
 \bigl\|[U_{\mathrm{shift}}, a_{\mathrm{dressed}}](|\psi_p\rangle \otimes |\chi\rangle)\bigr\|_2
 &= |\chi_{N_C - 1}| \cdot \bigl\|\bigl(e^{-i H N_C \Delta t} a e^{i H N_C \Delta t} - a\bigr)e^{-i H \Delta t}|\psi_p\rangle\bigr\|_2 \nonumber\\
@@ -188,10 +189,10 @@ Let $\mathcal{H}_p = \mathbb{C}^{d_p}$ carry a Hermitian patch Hamiltonian $H$ a
 \label{eq:seam}
 \end{align}
 \end{enumerate}
-\end{theorem}
+\end{lemma}
 
 \begin{proof}
-Because $e^{-i H \Delta t} A_k = A_{k+1} e^{-i H \Delta t}$, on every $k \in \{0,\dots,N_C-2\}$ we have
+Because $e^{-i H \Delta t} A_k = A_{k+1} e^{-i H \Delta t}$, for every $k \in \{0,\dots,N_C-2\}$ we have
 \begin{equation}
 \begin{aligned}
 U_{\mathrm{shift}} a_{\mathrm{dressed}} (|\psi_p\rangle \otimes |k\rangle)
@@ -200,20 +201,20 @@ U_{\mathrm{shift}} a_{\mathrm{dressed}} (|\psi_p\rangle \otimes |k\rangle)
 = a_{\mathrm{dressed}} U_{\mathrm{shift}} (|\psi_p\rangle \otimes |k\rangle).
 \end{aligned}
 \end{equation}
-For $k = N_C - 1$, $S_{\mathrm{clock}} |N_C - 1\rangle = |0\rangle$ returns the state to $|0\rangle$, leaving $(A_{N_C} - A_0) e^{-i H \Delta t}|\psi_p\rangle \otimes |0\rangle$, where $A_{N_C} = e^{-i H N_C \Delta t} a e^{i H N_C \Delta t}$ and $A_0 = a$. If $e^{-i H N_C \Delta t} \propto I_{d_p}$ then $A_{N_C} = A_0$, proving (1). Otherwise, summing over $k$ yields a single nonzero term at $|0\rangle$, whose $L^2$-norm is~\eqref{eq:seam}; the triangle inequality and unitarity of $e^{-i H \Delta t}$ give $\le 2|\chi_{N_C-1}|\,\|a\|_2$.
+Only $k = N_C - 1$ wraps around via $S_{\mathrm{clock}}|N_C-1\rangle = |0\rangle$, yielding $\chi_{N_C-1}(A_{N_C} - A_0) e^{-i H \Delta t}|\psi_p\rangle \otimes |0\rangle$ with $A_{N_C} = e^{-i H N_C \Delta t} a e^{i H N_C \Delta t}$ and $A_0 = a$. If $e^{-i H N_C \Delta t} \propto I_{d_p}$ this vanishes identically; otherwise its $L^2$-norm gives~\eqref{eq:seam}.
 \end{proof}
 
-Numerically on $d_p = 4$, the commensurable model at $N_C = 16$ achieves $[U_{\mathrm{shift}}, a_{\mathrm{dressed}}] = 8.50 \times 10^{-15}$ (vs.\ bare $\|[H, a]\|_2 = 1.0493$). For non-commensurable spectra, explicit $(d_p N_C)$-dimensional matrices ($N_C \le 24$) match Theorem~\ref{thm:clpw} to $8.67 \times 10^{-19}$. Evaluating Heisenberg-balanced Gaussian packets ($\sigma = \sqrt{N_C/(2\pi)}$) across $N_C \in \{8,12,16,24,32,48,64\}$ gives exponential suppression of the seam error from $5.31 \times 10^{-3}$ ($N_C=8$) to $1.32 \times 10^{-22}$ ($N_C=64$), while boosted packets centered at $q = +\pi / (2\Delta t)$ keep negative-frequency leakage $\|\Pi_{q<0}|\chi_{\mathrm{boost}}\rangle\|_2$ exponentially small ($1.52 \times 10^{-6}$ at $N_C=64$, Figure~\ref{fig:fig3}(a)). On the finite Type~$\mathrm{I}$ projected $q \ge 0$ algebra ($d_{\mathrm{alg}} = 32$), the tracial state $\rho_{\mathrm{tr}} = I_{32}/32$ and Gibbs ensemble satisfy $\Delta S = -D_{\mathrm{KL}} < 0$ ($-0.507578\;\mathrm{nats}$ and $-0.004043\;\mathrm{nats}$ iso-energetically), while maximally mixed equilibrium states exhibit identically zero mutual information $I(S:M) \le 2.22 \times 10^{-16}$ under symmetric Hamiltonians $H_{\mathrm{sym}} = H_{\mathrm{sym}}^T$ vs.\ $1.25167\;\mathrm{nats}$ record growth from pure initial states with exact time-reversal mirror symmetry ($0.0$ discrepancy).
+Numerically on $d_p = 4$, the commensurable model ($N_C = 16$) satisfies $[U_{\mathrm{shift}}, a_{\mathrm{dressed}}] = 8.50 \times 10^{-15}$ (vs.\ $\|[H, a]\|_2 = 1.0493$). For non-commensurable spectra, explicit $(d_p N_C)$ matrices ($N_C \le 24$) match~\eqref{eq:seam} to $8.67 \times 10^{-19}$; for discrete Gaussian packets with $\sigma = \sqrt{N_C/(2\pi)}$, the discrete Gaussian tail $|\chi_{N_C-1}| \propto N_C^{-1/4} e^{-\pi N_C / 4}$ suppresses the seam error from $5.31 \times 10^{-3}$ ($N_C=8$) to $1.32 \times 10^{-22}$ ($N_C=64$), while boosted packets centered at $q = +\pi/(2\Delta t)$ show negative-frequency leakage $1.52 \times 10^{-6}$ at $N_C=64$ (Figure~\ref{fig:fig3}(a)). Because no finite-dimensional Weyl pair satisfies $[q, t] = i$ and no constraint algebra is constructed on $\mathbb{C}^{N_C}$, this discrete shift check does not realize a continuum CLPW Type~$\mathrm{II}_1$ crossed product; standard Type~$\mathrm{I}$ tracial/Gibbs relative-entropy deficits and pure-state vs.\ maximally mixed mutual-information growth ($I(S:M) \le 2.22 \times 10^{-16}$ vs.\ $1.25167\;\mathrm{nats}$) are also included in the verification script.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{fig3_clpw_finite_clock_seam_and_sds.pdf}
-\caption{(a)~Exponential decay of the finite-$N_C$ DFT crossed-product seam error (Theorem~\ref{thm:clpw}), verified against full $(d_p N_C)$ matrices up to $N_C=24$, alongside positive-frequency projection leakage. (b)~Exact Schwarzschild--de Sitter horizon entropy deficit up to the Nariai bound $\mu_N = 1/(3\sqrt{3})$ and CLPW Gamma relative-entropy inset.}
+\caption{(a)~Exponential decay of the cyclic-shift discrete-clock seam error from Gaussian tail suppression (Lemma~\ref{lem:clock}), checked against full $(d_p N_C)$ matrices up to $N_C=24$, alongside boosted negative-frequency leakage. (b)~Exact Schwarzschild--de Sitter horizon entropy deficit up to the Nariai bound $\mu_N = 1/(3\sqrt{3})$ and CLPW Gamma relative-entropy inset.}
 \label{fig:fig3}
 \end{figure}
 
 \section{Reproducibility Provenance}
-All results, tables, and figures in this note are generated directly from the three deterministic verification scripts summarized in Table~\ref{tab:repro}.
+All tables and figures are generated deterministically from the three verification scripts listed in Table~\ref{tab:repro}.
 
 \begin{table}[ht]
 \centering
@@ -225,9 +226,9 @@ All results, tables, and figures in this note are generated directly from the th
 \toprule
 Script (\texttt{scripts/*.py}) & Output JSON (\texttt{data/*.json}) & \texttt{report\_sha256\_16} & Fig. \\
 \midrule
-\texttt{verify\_non\_isometric\_ir\_protection.py} & \texttt{results\_non\_isometric\_ir\_protection.json} & \texttt{4086f52b39f5fc16} & Fig.~\ref{fig:fig1} \\
-\texttt{verify\_bmv\_ppt\_threshold\_and\_petz.py} & \texttt{results\_bmv\_ppt\_threshold\_and\_petz.json} & \texttt{c9e2dba9825827a3} & Fig.~\ref{fig:fig2} \\
-\texttt{verify\_clpw\_finite\_crossed\_product.py} & \texttt{results\_clpw\_finite\_crossed\_product.json} & \texttt{a260bcace3c2fa6b} & Fig.~\ref{fig:fig3} \\
+\texttt{verify\_non\_isometric\_ir\_protection.py} & \texttt{results\_non\_isometric\_ir\_protection.json} & \texttt{ee604b79e06fac76} & Fig.~\ref{fig:fig1} \\
+\texttt{verify\_bmv\_ppt\_threshold\_and\_petz.py} & \texttt{results\_bmv\_ppt\_threshold\_and\_petz.json} & \texttt{053354177cc6822f} & Fig.~\ref{fig:fig2} \\
+\texttt{verify\_clpw\_finite\_crossed\_product.py} & \texttt{results\_clpw\_finite\_crossed\_product.json} & \texttt{a28a88db9807e82d} & Fig.~\ref{fig:fig3} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -288,6 +289,11 @@ H.~C.~Nguyen and F.~Bernards,
 ``Entanglement dynamics of two mesoscopic objects with gravitational interaction,''
 \emph{Eur.\ Phys.\ J.\ D} \textbf{74}, 69 (2020), \href{https://arxiv.org/abs/1906.11184}{arXiv:1906.11184}.
 
+\bibitem{Krisnanda2020}
+T.~Krisnanda, G.~Y.~Tham, M.~Paternostro, and T.~Paterek,
+``Observable quantum entanglement due to gravity,''
+\emph{npj Quantum Inf.} \textbf{6}, 12 (2020), \href{https://arxiv.org/abs/1906.08808}{arXiv:1906.08808}.
+
 \bibitem{Chevalier2020}
 H.~Chevalier, A.~J.~Paige, and M.~S.~Kim,
 ``Witnessing the non-classical nature of gravity in the presence of unknown interactions,''
@@ -297,6 +303,11 @@ H.~Chevalier, A.~J.~Paige, and M.~S.~Kim,
 S.~Rijavec, M.~Carlesso, A.~Bassi, V.~Vedral, and C.~Marletto,
 ``Decoherence effects in non-classicality tests of gravity,''
 \emph{New J.\ Phys.} \textbf{23}, 043040 (2021), \href{https://arxiv.org/abs/2012.06230}{arXiv:2012.06230}.
+
+\bibitem{Tilly2021}
+J.~Tilly, R.~J.~Marshman, A.~Mazumdar, and S.~Bose,
+``Qudits for witnessing quantum gravity induced entanglement of masses under decoherence,''
+\emph{Phys.\ Rev.\ A} \textbf{104}, 052416 (2021), \href{https://arxiv.org/abs/2101.08086}{arXiv:2101.08086}.
 
 \bibitem{Peres1996}
 A.~Peres,

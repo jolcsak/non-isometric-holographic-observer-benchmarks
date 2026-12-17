@@ -1,10 +1,10 @@
 {
-  "title": "Finite-Dimensional Non-Isometric Encodings, Gravitational Dephasing Thresholds, and DFT-Regularized Crossed-Product Algebras: An Executable Benchmark Suite",
-  "description": "Executable SymPy/NumPy/SciPy benchmark suite and technical note proving three finite-dimensional quantitative bounds across non-isometric holographic encodings (Davis-Kahan IR protection vs. Akers et al. Haar variance), exact BMV dephasing PPT entanglement thresholds with Petz/JRSWW channel recovery, and finite-N_C DFT crossed-product single-seam commutator bounds.",
+  "title": "Finite-Dimensional Non-Isometric Encodings, Gravitational Dephasing Thresholds, and Discrete-Clock Dressing: An Executable Benchmark Suite",
+  "description": "Executable SymPy/NumPy/SciPy verification and benchmark suite (Lemmas 1-2, Proposition 1) covering gapped Davis-Kahan IR stability vs. Haar fluctuations, exact closed-form BMV dephasing PPT = 3-correlator witness thresholds with 100-state Petz/JRSWW ensemble checks, and discrete-clock seam identities alongside Gibbons-Hawking, CLPW, and SdS/Nariai benchmarks.",
   "upload_type": "software",
   "license": "mit",
   "access_right": "open",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "publication_date": "2026-12-17",
   "creators": [
     {

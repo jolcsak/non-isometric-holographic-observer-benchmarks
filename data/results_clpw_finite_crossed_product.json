@@ -1,6 +1,7 @@
 {
   "explicit_non_claims": [
-    "Finite-N_C DFT crossed products act on finite Type I matrix algebras, NOT continuum hyperfinite Type II_1 factors",
+    "No finite-dimensional Weyl pair satisfies [q_hat, t_hat] = i and no constraint algebra is constructed here; this discrete clock is NOT a continuum CLPW Type II_1 crossed product",
+    "All matrix algebras on finite C^{N_C} remain Type I, NOT hyperfinite Type II_1 factors",
     "No first-principles derivation of cosmological constant Lambda or absolute horizon microstate count is claimed"
   ],
   "invariances": {
@@ -8,6 +9,82 @@
     "dkl_unitary_invariance_err": 7.772e-16,
     "sds_zero_mass_r_over_ell": 1.0,
     "zero_hamiltonian_mi": 0.0
+  },
+  "lemma2_discrete_clock_seam": {
+    "bare_noncommutativity_norm": 1.049279,
+    "commensurable_dressed_commutator_err": 8.499e-15,
+    "dft_shift_identity_err": 4.599e-15,
+    "equilibrium_max_mutual_info_nats": 2.22e-16,
+    "finite_type_i_gibbs_isoenergetic_deficit_nats": -0.004043,
+    "finite_type_i_tracial_deficit_nats": -0.507578,
+    "max_seam_identity_vs_full_matrix_err": 8.674e-19,
+    "nc_seam_scaling": [
+      {
+        "N_C": 8,
+        "boosted_negative_freq_leak": 0.1497487,
+        "exact_seam_commutator_norm": 0.005312936,
+        "full_matrix_commutator_norm": 0.005312936,
+        "seam_tail_abs_chi": 0.00575818,
+        "seam_upper_bound": 0.01151636,
+        "sigma": 1.128379
+      },
+      {
+        "N_C": 12,
+        "boosted_negative_freq_leak": 0.06210669,
+        "exact_seam_commutator_norm": 0.000249553,
+        "full_matrix_commutator_norm": 0.000249553,
+        "seam_tail_abs_chi": 0.0002323255,
+        "seam_upper_bound": 0.0004646509,
+        "sigma": 1.381977
+      },
+      {
+        "N_C": 16,
+        "boosted_negative_freq_leak": 0.02644394,
+        "exact_seam_commutator_norm": 8.616779e-06,
+        "full_matrix_commutator_norm": 8.616779e-06,
+        "seam_tail_abs_chi": 9.497119e-06,
+        "seam_upper_bound": 1.899424e-05,
+        "sigma": 1.595769
+      },
+      {
+        "N_C": 24,
+        "boosted_negative_freq_leak": 0.004987634,
+        "exact_seam_commutator_norm": 1.214434e-08,
+        "full_matrix_commutator_norm": 1.214434e-08,
+        "seam_tail_abs_chi": 1.629005e-08,
+        "seam_upper_bound": 3.258011e-08,
+        "sigma": 1.95441
+      },
+      {
+        "N_C": 32,
+        "boosted_negative_freq_leak": 0.0009670896,
+        "exact_seam_commutator_norm": 3.253355e-11,
+        "full_matrix_commutator_norm": null,
+        "seam_tail_abs_chi": 2.854225e-11,
+        "seam_upper_bound": 5.708449e-11,
+        "sigma": 2.256758
+      },
+      {
+        "N_C": 48,
+        "boosted_negative_freq_leak": 3.785689e-05,
+        "exact_seam_commutator_norm": 5.103289e-17,
+        "full_matrix_commutator_norm": null,
+        "seam_tail_abs_chi": 9.068031e-17,
+        "seam_upper_bound": 1.813606e-16,
+        "sigma": 2.763953
+      },
+      {
+        "N_C": 64,
+        "boosted_negative_freq_leak": 1.524429e-06,
+        "exact_seam_commutator_norm": 1.324238e-22,
+        "full_matrix_commutator_norm": null,
+        "seam_tail_abs_chi": 2.954945e-22,
+        "seam_upper_bound": 5.90989e-22,
+        "sigma": 3.191538
+      }
+    ],
+    "seed_peak_mutual_info_nats": 1.25167,
+    "t_reversal_mirror_err": 0.0
   },
   "literature_benchmarks": {
     "clpw_gamma_max_entropy": {
@@ -132,82 +209,6 @@
     }
   },
   "module": "clpw_finite_crossed_product",
-  "report_sha256_16": "a260bcace3c2fa6b",
-  "scope": "Gibbons-Hawking, CLPW (2023), SdS/Nariai benchmarks and exact finite-N_C DFT crossed-product seam identity",
-  "theorem3_finite_crossed_product": {
-    "bare_noncommutativity_norm": 1.049279,
-    "commensurable_dressed_commutator_err": 8.499e-15,
-    "dft_shift_identity_err": 4.599e-15,
-    "equilibrium_max_mutual_info_nats": 2.22e-16,
-    "finite_type_i_gibbs_isoenergetic_deficit_nats": -0.004043,
-    "finite_type_i_tracial_deficit_nats": -0.507578,
-    "max_seam_identity_vs_full_matrix_err": 8.674e-19,
-    "nc_seam_scaling": [
-      {
-        "N_C": 8,
-        "boosted_negative_freq_leak": 0.1497487,
-        "exact_seam_commutator_norm": 0.005312936,
-        "full_matrix_commutator_norm": 0.005312936,
-        "seam_tail_abs_chi": 0.00575818,
-        "seam_upper_bound": 0.01151636,
-        "sigma": 1.128379
-      },
-      {
-        "N_C": 12,
-        "boosted_negative_freq_leak": 0.06210669,
-        "exact_seam_commutator_norm": 0.000249553,
-        "full_matrix_commutator_norm": 0.000249553,
-        "seam_tail_abs_chi": 0.0002323255,
-        "seam_upper_bound": 0.0004646509,
-        "sigma": 1.381977
-      },
-      {
-        "N_C": 16,
-        "boosted_negative_freq_leak": 0.02644394,
-        "exact_seam_commutator_norm": 8.616779e-06,
-        "full_matrix_commutator_norm": 8.616779e-06,
-        "seam_tail_abs_chi": 9.497119e-06,
-        "seam_upper_bound": 1.899424e-05,
-        "sigma": 1.595769
-      },
-      {
-        "N_C": 24,
-        "boosted_negative_freq_leak": 0.004987634,
-        "exact_seam_commutator_norm": 1.214434e-08,
-        "full_matrix_commutator_norm": 1.214434e-08,
-        "seam_tail_abs_chi": 1.629005e-08,
-        "seam_upper_bound": 3.258011e-08,
-        "sigma": 1.95441
-      },
-      {
-        "N_C": 32,
-        "boosted_negative_freq_leak": 0.0009670896,
-        "exact_seam_commutator_norm": 3.253355e-11,
-        "full_matrix_commutator_norm": null,
-        "seam_tail_abs_chi": 2.854225e-11,
-        "seam_upper_bound": 5.708449e-11,
-        "sigma": 2.256758
-      },
-      {
-        "N_C": 48,
-        "boosted_negative_freq_leak": 3.785689e-05,
-        "exact_seam_commutator_norm": 5.103289e-17,
-        "full_matrix_commutator_norm": null,
-        "seam_tail_abs_chi": 9.068031e-17,
-        "seam_upper_bound": 1.813606e-16,
-        "sigma": 2.763953
-      },
-      {
-        "N_C": 64,
-        "boosted_negative_freq_leak": 1.524429e-06,
-        "exact_seam_commutator_norm": 1.324238e-22,
-        "full_matrix_commutator_norm": null,
-        "seam_tail_abs_chi": 2.954945e-22,
-        "seam_upper_bound": 5.90989e-22,
-        "sigma": 3.191538
-      }
-    ],
-    "seed_peak_mutual_info_nats": 1.25167,
-    "t_reversal_mirror_err": 0.0
-  }
+  "report_sha256_16": "a28a88db9807e82d",
+  "scope": "Gibbons-Hawking, CLPW (2023), SdS/Nariai benchmarks and cyclic-shift discrete-clock seam identity (Lemma 2)"
 }

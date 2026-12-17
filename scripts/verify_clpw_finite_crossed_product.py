@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-Finite-Dimensional DFT Regularization of Crossed-Product Observer Algebras
-& de Sitter Horizon Thermodynamics Benchmarks
-==========================================================================
+Discrete-Clock Regularization of Observer Dressing & de Sitter Horizon
+Thermodynamics Benchmarks
+=======================================================================
 
-Executable literature benchmarks and exact finite-dimensional results:
+Executable literature benchmarks and finite-dimensional matrix checks:
 1. Literature Benchmarks:
    - Gibbons & Hawking (Phys. Rev. D 15, 2738 (1977)): symbolic static-patch
      radius r_H = ell_dS, beta_dS = 2*pi*ell_dS, S_GH = 3*pi/(G*Lambda), and
@@ -17,10 +17,11 @@ Executable literature benchmarks and exact finite-dimensional results:
    - Schwarzschild-de Sitter (SdS) cubic horizon expansion
      Delta_S_GH(m) = -2*pi*ell_dS*m - 2*pi*G*m^2 - 5*pi*G^2*m^3/ell_dS + O(m^4)
      and exact Nariai degenerate limit (r_N = ell_dS/sqrt(3), Gm_N = ell_dS/(3*sqrt(3))).
-2. Theorem 3 (Exact Single-Seam Identity for Finite-N_C DFT Crossed Products):
-   On an N_C-level discrete Fourier clock register with cyclic shift
-   S_clock = F^dag diag(exp(-i q_m dt)) F and discrete dressed observable
-   a_dressed = sum_k (e^{-i H k dt} a e^{i H k dt}) (x) |k><k|, we prove:
+2. Lemma 2 (Cyclic-Shift Discrete-Clock Seam Identity):
+   On an N_C-level discrete clock register with unitary cyclic shift S_clock
+   (|k> -> |k+1 mod N_C>, conjugate via DFT to exp(-i q_m dt)) and dressed
+   operator a_dressed = sum_k (e^{-i H k dt} a e^{i H k dt}) (x) |k><k|, we
+   note the exact telescoping identity:
      (i) Exact commensurable invariance (< 1e-13) when exp(-i H N_C dt) ~ I;
      (ii) Exact single-seam norm identity for arbitrary non-commensurable H and
           normalized |psi_p>:
@@ -28,12 +29,13 @@ Executable literature benchmarks and exact finite-dimensional results:
               = |chi_{N_C-1}| * ||(e^{-i H N_C dt} a e^{i H N_C dt} - a) e^{-i H dt}|psi_p>||_2
               <= 2 * |chi_{N_C-1}| * ||a||_2,
      verified against full (d_p * N_C) matrix commutators (< 1e-13) and swept
-     with Heisenberg-balanced Gaussian packets (sigma = sqrt(N_C / (2*pi)))
-     over N_C = 8..64, together with positive-frequency projection leakage
-     ||Pi_{q<0} |chi_boost>||_2 under the q >= 0 clock constraint.
-   We also verify finite Type I tracial / Gibbs maximum-entropy deficits and
-   equilibrium timelessness (I(S:M)=0) vs. low-entropy pure-seed record growth
-   with exact time-reversal mirror symmetry (< 1e-14).
+     with Gaussian packets (sigma = sqrt(N_C / (2*pi))) over N_C = 8..64,
+     together with negative-frequency projection leakage ||Pi_{q<0}|chi_boost>||_2.
+   Because no finite-dimensional Weyl pair satisfies [q_hat, t_hat] = i and no
+   constraint algebra is imposed on the cyclic lattice, this discrete clock model
+   does NOT form a continuum CLPW Type II_1 crossed product. We also verify
+   finite Type I tracial / Gibbs relative-entropy deficits and equilibrium
+   timelessness (I(S:M)=0) vs. pure-seed record growth with T-reversal symmetry.
 
 Explicit Conventions:
 - Lorentzian static-patch signature (-,+,+,+), natural units hbar = c = k_B = 1
@@ -247,7 +249,7 @@ def run_literature_benchmarks() -> Dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# Theorem 3: Exact Single-Seam Identity for Finite-N_C DFT Crossed Products
+# Lemma 2: Cyclic-Shift Discrete-Clock Seam Identity
 # ---------------------------------------------------------------------------
 def build_clock_registers(n_c: int, dt: float) -> Dict[str, Any]:
     k_idx = np.arange(n_c, dtype=float)
@@ -269,7 +271,7 @@ def build_clock_registers(n_c: int, dt: float) -> Dict[str, Any]:
     }
 
 
-def run_theorem3_finite_crossed_product() -> Dict[str, Any]:
+def run_lemma2_discrete_clock_seam() -> Dict[str, Any]:
     d_p = 4
     dt = 0.25
     rng = np.random.default_rng(202302)
@@ -472,17 +474,18 @@ def run_symmetry_and_limit_tests() -> Dict[str, Any]:
 
 def build_report() -> Dict[str, Any]:
     g1 = run_literature_benchmarks()
-    t3 = run_theorem3_finite_crossed_product()
+    l2 = run_lemma2_discrete_clock_seam()
     g3 = run_symmetry_and_limit_tests()
     payload: Dict[str, Any] = {
         "module": "clpw_finite_crossed_product",
-        "scope": "Gibbons-Hawking, CLPW (2023), SdS/Nariai benchmarks and exact finite-N_C DFT crossed-product seam identity",
+        "scope": "Gibbons-Hawking, CLPW (2023), SdS/Nariai benchmarks and cyclic-shift discrete-clock seam identity (Lemma 2)",
         "explicit_non_claims": [
-            "Finite-N_C DFT crossed products act on finite Type I matrix algebras, NOT continuum hyperfinite Type II_1 factors",
+            "No finite-dimensional Weyl pair satisfies [q_hat, t_hat] = i and no constraint algebra is constructed here; this discrete clock is NOT a continuum CLPW Type II_1 crossed product",
+            "All matrix algebras on finite C^{N_C} remain Type I, NOT hyperfinite Type II_1 factors",
             "No first-principles derivation of cosmological constant Lambda or absolute horizon microstate count is claimed",
         ],
         "literature_benchmarks": g1,
-        "theorem3_finite_crossed_product": t3,
+        "lemma2_discrete_clock_seam": l2,
         "invariances": g3,
     }
     canonical = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
@@ -491,7 +494,7 @@ def build_report() -> Dict[str, Any]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Verify CLPW benchmarks & Theorem 3 finite-N_C crossed-product seam identity")
+    parser = argparse.ArgumentParser(description="Verify CLPW benchmarks & Lemma 2 discrete-clock seam identity")
     parser.add_argument("--no-write", action="store_true", help="Verify without writing JSON output")
     args = parser.parse_args()
 
@@ -504,11 +507,11 @@ def main() -> int:
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
-    t3 = report["theorem3_finite_crossed_product"]
+    l2 = report["lemma2_discrete_clock_seam"]
     print(
         f"[CLPW-FINITE PASS] sha256_16={report['report_sha256_16']} "
-        f"comm_err={t3['commensurable_dressed_commutator_err']} "
-        f"seam_nc64={t3['nc_seam_scaling'][-1]['exact_seam_commutator_norm']} "
+        f"comm_err={l2['commensurable_dressed_commutator_err']} "
+        f"seam_nc64={l2['nc_seam_scaling'][-1]['exact_seam_commutator_norm']} "
         f"dt={dt:.3f}s no_write={args.no_write}"
     )
     return 0

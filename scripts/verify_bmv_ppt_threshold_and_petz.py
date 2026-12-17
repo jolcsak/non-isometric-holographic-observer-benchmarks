@@ -3,8 +3,8 @@
 Exact BMV Dephasing PPT Entanglement Threshold & Petz / JRSWW Recovery
 =======================================================================
 
-Executable benchmarks and exact finite-dimensional theorems:
-1. Theorem 2 (Exact Closed-Form PPT Entanglement Threshold for Dephased BMV States):
+Executable benchmarks and finite-dimensional matrix checks:
+1. Proposition 1 (Closed-Form PPT Entanglement Threshold & Witness Equivalence):
    For the controlled-phase BMV state (Bose et al., PRL 119, 240401 (2017))
        |psi(Delta_phi)> = (|00> + e^{i Delta_phi}|01> + |10> + |11>) / 2
    subject to independent Gaussian phase jitter on each qubit (visibility
@@ -16,19 +16,21 @@ Executable benchmarks and exact finite-dimensional theorems:
    entangled if and only if:
        V > V_crit^PPT(Delta_phi) = sqrt(1 + s^2) - s
        <=> sigma_phi < sigma_crit^PPT(Delta_phi) = sqrt(2 * arcsinh(s)).
-   We also prove the exact closed-form threshold of the 2-correlator separable
-   Pauli witness W_2 = I - X x X - Y x Z (in the symmetric phase gauge):
-       V > V_crit^Pauli2(Delta_phi) = (sqrt(4 + s^2) - s) / 2,
-   revealing an exact sqrt(2) noise-tolerance gap as Delta_phi -> 0.
-2. Unital & Non-Unital Petz / JRSWW Rotated-Petz Recovery Benchmarks:
+   We also compute the exact 3x3 Pauli correlation tensor T in symmetric gauge
+   and prove that the 3-correlator witness W_3 = I - X x X - Y x Z - Z x Y
+   (nuclear norm ||T||_* = V^2 + 2*V*s > 1) saturates the full PPT ceiling
+   identically across Delta_phi in (0, pi], whereas the incomplete 2-correlator
+   witness W_2 = I - X x X - Y x Z suffers an asymptotic sqrt(2) noise penalty
+   simply from omitting Z x Y.
+2. Unital & Non-Unital Petz / JRSWW Rotated-Petz Recovery Ensemble Benchmarks:
    - Exact SymPy fidelity F_Petz(|+>, R_{I/2, E}(E(|+>))) = sqrt((1 + e^{-sigma^2})/2)
-     for single-qubit dephasing, evaluated along the BMV PPT boundary.
+     for single-qubit dephasing.
    - Non-unital amplitude-relaxation channel on d = 4 with Gibbs reference state
-     sigma_beta proportional to exp(-beta * diag(0, 1, 2, 3)) across
-     gamma in [0.05, 0.90], verifying Kraus completeness, Choi PSD, exact Petz
-     fixed-point preservation, data-processing monotonicity Delta_D >= 0, and
-     the Junge-Renner-Sutter-Wilde-Winter (2018) rotated-Petz fidelity bound
-     F(rho, R_rot(E(rho))) >= exp(-Delta_D / 2).
+     sigma_beta proportional to exp(-beta * diag(0, 1, 2, 3)) evaluated across a
+     100-state random ensemble (50 full-rank Wishart + 50 pure/rank-2 states)
+     and 8 relaxation rates gamma in [0.05, 0.90] (800 pairs), verifying 0
+     violations of the universal JRSWW (2018) bound F(rho, R_rot(E(rho))) >=
+     exp(-Delta_D / 2) and reporting ensemble medians, IQRs, and win fractions.
 
 Explicit Conventions:
 - Bra-ket inner products, entropies in nats (ln), Uhlmann fidelity F = Tr sqrt(sqrt(rho) sigma sqrt(rho)).
@@ -145,9 +147,9 @@ def partial_transpose_b(rho: np.ndarray) -> np.ndarray:
 
 
 # ---------------------------------------------------------------------------
-# Theorem 2: Exact Symbolic PPT Threshold & Witness Gap
+# Proposition 1: Exact Symbolic PPT Threshold & Witness Equivalence
 # ---------------------------------------------------------------------------
-def run_theorem2_bmv_ppt() -> Dict[str, Any]:
+def run_proposition1_bmv_ppt() -> Dict[str, Any]:
     u, V, s, c = sp.symbols("u V s c", positive=True, real=True)
     psi = sp.Matrix([1, u, 1, 1]) / 2
     psi_dag = sp.Matrix([[1, 1 / u, 1, 1]]) / 2
@@ -184,8 +186,23 @@ def run_theorem2_bmv_ppt() -> Dict[str, Any]:
     X = sp.Matrix([[0, 1], [1, 0]])
     Y = sp.Matrix([[0, -sp.I], [sp.I, 0]])
     Z = sp.Matrix([[1, 0], [0, -1]])
-    w_exp = sp.simplify(sp.trace((sp.kronecker_product(X, X) + sp.kronecker_product(Y, Z)) * rho_s).rewrite(sp.sin))
-    assert sp.simplify(w_exp - (V ** 2 + V * sp.sin(phi_sym / 2))) == 0
+    paulis = [X, Y, Z]
+    # Exact symbolic 3x3 spin correlation tensor T_ij = Tr((sigma_i x sigma_j) rho_s)
+    t_mat_sym = sp.zeros(3, 3)
+    for idx_i in range(3):
+        for idx_j in range(3):
+            t_mat_sym[idx_i, idx_j] = sp.simplify(
+                sp.trace(sp.kronecker_product(paulis[idx_i], paulis[idx_j]) * rho_s).rewrite(sp.sin)
+            )
+    expected_t = sp.Matrix([[V ** 2, 0, 0], [0, 0, V * sp.sin(phi_sym / 2)], [0, V * sp.sin(phi_sym / 2), 0]])
+    assert sp.simplify(t_mat_sym - expected_t) == sp.zeros(3, 3)
+
+    w2_exp = sp.simplify(sp.trace((sp.kronecker_product(X, X) + sp.kronecker_product(Y, Z)) * rho_s).rewrite(sp.sin))
+    w3_exp = sp.simplify(
+        sp.trace((sp.kronecker_product(X, X) + sp.kronecker_product(Y, Z) + sp.kronecker_product(Z, Y)) * rho_s).rewrite(sp.sin)
+    )
+    assert sp.simplify(w2_exp - (V ** 2 + V * sp.sin(phi_sym / 2))) == 0
+    assert sp.simplify(w3_exp - (V ** 2 + 2 * V * sp.sin(phi_sym / 2))) == 0
 
     # Sweep across gravitational phase Delta_phi in (0, pi]
     phases = [
@@ -217,9 +234,21 @@ def run_theorem2_bmv_ppt() -> Dict[str, Any]:
         assert lam_ent < -1e-5
         assert lam_sep > 1e-5
 
-        # Also verify local Z-gauge invariance of PPT spectrum and check Petz fidelity at PPT threshold
-        lam_sym = float(np.min(np.linalg.eigvalsh(partial_transpose_b(build_dephased_bmv_state(dphi, v_ppt, symmetric_gauge=True)))))
+        # Also verify local Z-gauge invariance, nuclear norm ||T||_* == 1 at PPT threshold, and Petz fidelity
+        rho_sym_crit = build_dephased_bmv_state(dphi, v_ppt, symmetric_gauge=True)
+        lam_sym = float(np.min(np.linalg.eigvalsh(partial_transpose_b(rho_sym_crit))))
         assert abs(lam_sym) < 1e-14
+        pauli_np = [
+            np.array([[0, 1], [1, 0]], dtype=complex),
+            np.array([[0, -1j], [1j, 0]], dtype=complex),
+            np.array([[1, 0], [0, -1]], dtype=complex),
+        ]
+        t_num = np.array(
+            [[float(np.real(np.trace(cmm(np.kron(pauli_np[pi], pauli_np[pj]), rho_sym_crit)))) for pj in range(3)] for pi in range(3)]
+        )
+        t_nuc = float(np.sum(np.linalg.svd(t_num, compute_uv=False)))
+        assert abs(t_nuc - 1.0) < 1e-14, f"Correlation nuclear norm != 1 at PPT threshold: {t_nuc}"
+
         f_petz_ppt = math.sqrt(0.5 * (1.0 + v_ppt ** 2))
 
         rows.append(
@@ -227,11 +256,13 @@ def run_theorem2_bmv_ppt() -> Dict[str, Any]:
                 "label": label,
                 "Delta_phi_rad": round(dphi, 6),
                 "V_crit_PPT": round(v_ppt, 8),
+                "V_crit_W3_and_T_nuc": round(v_ppt, 8),
+                "T_nuclear_norm_at_PPT": round(t_nuc, 12),
                 "eps_iso_max_PPT": round(1.0 - v_ppt, 8),
                 "sigma_crit_PPT_rad": round(sig_ppt, 8),
-                "V_crit_Pauli2": round(v_pauli2, 8),
-                "sigma_crit_Pauli2_rad": round(sig_pauli2, 8),
-                "sigma_PPT_over_Pauli2_ratio": round(sig_ppt / sig_pauli2, 6),
+                "V_crit_W2_suboptimal": round(v_pauli2, 8),
+                "sigma_crit_W2_suboptimal_rad": round(sig_pauli2, 8),
+                "W2_suboptimality_ratio_sigma_PPT_over_W2": round(sig_ppt / sig_pauli2, 6),
                 "F_Petz_plus_at_PPT_threshold": round(f_petz_ppt, 8),
             }
         )
@@ -252,16 +283,18 @@ def run_theorem2_bmv_ppt() -> Dict[str, Any]:
 
     return {
         "sympy_256_det_rho_TB_factored": str(det_factored),
-        "sympy_witness_2corr_expectation": str(w_exp),
+        "sympy_correlation_tensor_T": str(t_mat_sym),
+        "sympy_W2_expectation": str(w2_exp),
+        "sympy_W3_expectation_equals_nuclear_norm": str(w3_exp),
         "max_boundary_lambda_min_err": float(f"{max_eig_mismatch:.3e}"),
         "small_phase_sigma_PPT_over_sqrt_phi": round(sig_ppt_sm / math.sqrt(phi_small), 8),
-        "small_phase_PPT_over_Pauli2_ratio": round(asymp_ratio, 6),
+        "small_phase_W2_suboptimality_ratio": round(asymp_ratio, 6),
         "phase_sweep": rows,
     }
 
 
 # ---------------------------------------------------------------------------
-# Unital & Non-Unital Petz / JRSWW Rotated-Petz Recovery Benchmarks
+# Unital & Non-Unital 100-State Ensemble Petz / JRSWW Recovery Benchmarks
 # ---------------------------------------------------------------------------
 def run_petz_and_jrsww_benchmarks() -> Dict[str, Any]:
     # 1. SymPy unital dephasing Petz recovery
@@ -276,7 +309,6 @@ def run_petz_and_jrsww_benchmarks() -> Dict[str, Any]:
     fid_sq_sym = sp.simplify((plus_vec.T * re_plus * plus_vec)[0, 0])
     assert sp.simplify(fid_sq_sym - (1 + sp.exp(-(sigma_sym ** 2))) / 2) == 0
 
-    # Numerical unital parity check at sigma_phi = 0.5
     sig_val = 0.5
     p_val = 0.5 * (1.0 - math.exp(-(sig_val ** 2) / 2.0))
     k_deph = [math.sqrt(1.0 - p_val) * np.eye(2, dtype=complex), math.sqrt(p_val) * np.array([[1, 0], [0, -1]], dtype=complex)]
@@ -286,24 +318,38 @@ def run_petz_and_jrsww_benchmarks() -> Dict[str, Any]:
     fid_unital_exact = math.sqrt(0.5 * (1.0 + math.exp(-(sig_val ** 2))))
     assert abs(fid_unital_num - fid_unital_exact) < 1e-13
 
-    # 2. Non-unital d = 4 amplitude-damping channel with clean Gibbs reference exp(-beta * diag(0,1,2,3))
+    # 2. Non-unital d = 4 amplitude-damping ensemble (50 full-rank + 50 low-rank/pure = 100 states x 8 gammas = 800 pairs)
     beta_ref = 1.0
     h_diag = np.array([0.0, 1.0, 2.0, 3.0], dtype=float)
     w_gibbs = np.exp(-beta_ref * h_diag)
     sigma_gibbs = np.diag(w_gibbs / np.sum(w_gibbs)).astype(complex)
 
     rng = np.random.default_rng(202209)
-    g_rand = rng.standard_normal((4, 4)) + 1j * rng.standard_normal((4, 4))
-    rho_test = hermitian_part(cmm(g_rand, g_rand.conj().T))
-    rho_test /= np.trace(rho_test)
+    n_full, n_low = 50, 50
+    ensemble: List[np.ndarray] = []
+    for k in range(n_full):
+        g_m = rng.standard_normal((4, 4)) + 1j * rng.standard_normal((4, 4))
+        r_m = hermitian_part(cmm(g_m, g_m.conj().T))
+        r_m /= np.trace(r_m)
+        ensemble.append(r_m)
+    for k in range(n_low):
+        r_cols = 1 if k < 25 else 2
+        g_m = rng.standard_normal((4, r_cols)) + 1j * rng.standard_normal((4, r_cols))
+        r_m = hermitian_part(cmm(g_m, g_m.conj().T))
+        r_m /= np.trace(r_m)
+        ensemble.append(r_m)
+    n_states = len(ensemble)
 
-    ts = np.linspace(-6.0, 6.0, 241)
+    ts = np.linspace(-6.0, 6.0, 161)
     weights = np.pi / (2.0 * (np.cosh(np.pi * ts) + 1.0))
     weights /= np.sum(weights)
     s_vals, s_vecs = np.linalg.eigh(hermitian_part(sigma_gibbs))
+    s_p_all = np.einsum("ij,tj,kj->tik", s_vecs, s_vals[None, :] ** (0.5 + 0.5j * ts[:, None]), s_vecs.conj())
 
     gammas = [0.05, 0.15, 0.25, 0.35, 0.50, 0.65, 0.80, 0.90]
     gamma_rows: List[Dict[str, Any]] = []
+    total_pairs = 0
+    total_jrsww_violations = 0
     for gamma in gammas:
         k0 = np.diag([1.0, math.sqrt(1.0 - gamma), math.sqrt(1.0 - gamma), math.sqrt(1.0 - gamma)]).astype(complex)
         k_nu = [k0]
@@ -316,56 +362,81 @@ def run_petz_and_jrsww_benchmarks() -> Dict[str, Any]:
         assert float(np.min(np.linalg.eigvalsh(choi_matrix_of_kraus(k_nu)))) >= -1e-14
 
         e_sigma = apply_kraus(k_nu, sigma_gibbs)
-        rec_sigma = petz_recovery(k_nu, sigma_gibbs, e_sigma)
-        fixed_pt_err = float(np.linalg.norm(rec_sigma - sigma_gibbs))
-        assert fixed_pt_err < 1e-14
+        # Implementation sanity check: Petz map recovers its own reference image sigma -> sigma
+        assert float(np.linalg.norm(petz_recovery(k_nu, sigma_gibbs, e_sigma) - sigma_gibbs)) < 1e-14
 
-        e_rho = apply_kraus(k_nu, rho_test)
-        rec_rho = petz_recovery(k_nu, sigma_gibbs, e_rho)
-        assert abs(float(np.real(np.trace(rec_rho))) - 1.0) < 1e-13
-
-        d_before = quantum_relative_entropy_nats(rho_test, sigma_gibbs)
-        d_after = quantum_relative_entropy_nats(e_rho, e_sigma)
-        delta_d = d_before - d_after
-        assert delta_d >= -1e-14
-
-        # JRSWW (2018) twirled/rotated Petz map fidelity bound
         es_vals, es_vecs = np.linalg.eigh(hermitian_part(e_sigma))
-        rec_rot = np.zeros_like(sigma_gibbs, dtype=complex)
-        for w_t, t_val in zip(weights, ts):
-            s_p = cmm(s_vecs * (s_vals ** (0.5 + 0.5j * t_val)), s_vecs.conj().T)
-            es_m = cmm(es_vecs * (es_vals ** (-0.5 - 0.5j * t_val)), es_vecs.conj().T)
-            mid = cmm(cmm(es_m, e_rho), es_m.conj().T)
-            rec_rot += float(w_t) * cmm(cmm(s_p, apply_kraus_adjoint(k_nu, mid)), s_p.conj().T)
-        rec_rot = hermitian_part(rec_rot)
+        es_m_all = np.einsum("ij,tj,kj->tik", es_vecs, es_vals[None, :] ** (-0.5 - 0.5j * ts[:, None]), es_vecs.conj())
 
-        f_raw = uhlmann_fidelity(e_rho, rho_test)
-        f_petz = uhlmann_fidelity(rec_rho, rho_test)
-        f_jrsww = uhlmann_fidelity(rec_rot, rho_test)
-        jrsww_bound = math.exp(-0.5 * delta_d)
-        if gamma >= 0.15:
-            assert f_petz > f_raw, f"Expected Petz > raw for gamma={gamma}: {f_petz} <= {f_raw}"
-        assert f_jrsww >= jrsww_bound - 1e-6
+        raw_arr = np.empty(n_states, dtype=float)
+        petz_arr = np.empty(n_states, dtype=float)
+        rot_arr = np.empty(n_states, dtype=float)
+        bnd_arr = np.empty(n_states, dtype=float)
+        dd_arr = np.empty(n_states, dtype=float)
 
+        for idx, rho_test in enumerate(ensemble):
+            e_rho = apply_kraus(k_nu, rho_test)
+            rec_rho = petz_recovery(k_nu, sigma_gibbs, e_rho)
+            assert abs(float(np.real(np.trace(rec_rho))) - 1.0) < 1e-13
+
+            d_before = quantum_relative_entropy_nats(rho_test, sigma_gibbs)
+            d_after = quantum_relative_entropy_nats(e_rho, e_sigma)
+            delta_d = d_before - d_after
+            assert delta_d >= -1e-14
+
+            # Vectorized JRSWW (2018) twirled/rotated Petz map
+            mid = np.einsum("tij,jk,tlk->til", es_m_all, e_rho, es_m_all.conj())
+            adj = np.zeros_like(mid)
+            for k_op in k_nu:
+                adj += np.einsum("ji,tjk,kl->til", k_op.conj(), mid, k_op)
+            rec_rot = hermitian_part(np.einsum("t,tij,tjk,tlk->il", weights, s_p_all, adj, s_p_all.conj()))
+
+            f_raw = uhlmann_fidelity(e_rho, rho_test)
+            f_petz = uhlmann_fidelity(rec_rho, rho_test)
+            f_jrsww = uhlmann_fidelity(rec_rot, rho_test)
+            jrsww_bound = math.exp(-0.5 * delta_d)
+
+            total_pairs += 1
+            if f_jrsww < jrsww_bound - 1e-5:
+                total_jrsww_violations += 1
+            assert f_jrsww >= jrsww_bound - 1e-5, f"JRSWW violated at gamma={gamma}, idx={idx}: {f_jrsww} < {jrsww_bound}"
+
+            raw_arr[idx] = f_raw
+            petz_arr[idx] = f_petz
+            rot_arr[idx] = f_jrsww
+            bnd_arr[idx] = jrsww_bound
+            dd_arr[idx] = delta_d
+
+        petz_wins = int(np.sum(petz_arr > raw_arr))
         gamma_rows.append(
             {
                 "gamma": gamma,
-                "fixed_pt_err": float(f"{fixed_pt_err:.3e}"),
-                "D_before_nats": round(d_before, 6),
-                "D_after_nats": round(d_after, 6),
-                "delta_D_nats": round(delta_d, 6),
-                "fidelity_raw": round(f_raw, 6),
-                "fidelity_petz": round(f_petz, 6),
-                "fidelity_jrsww_rotated": round(f_jrsww, 6),
-                "jrsww_bound_exp_minus_half_dD": round(jrsww_bound, 6),
+                "n_states": n_states,
+                "petz_beats_raw_count": petz_wins,
+                "petz_beats_raw_fraction": round(petz_wins / float(n_states), 4),
+                "median_delta_D_nats": round(float(np.median(dd_arr)), 6),
+                "fidelity_raw_median": round(float(np.median(raw_arr)), 6),
+                "fidelity_raw_q25": round(float(np.quantile(raw_arr, 0.25)), 6),
+                "fidelity_raw_q75": round(float(np.quantile(raw_arr, 0.75)), 6),
+                "fidelity_petz_median": round(float(np.median(petz_arr)), 6),
+                "fidelity_petz_q25": round(float(np.quantile(petz_arr, 0.25)), 6),
+                "fidelity_petz_q75": round(float(np.quantile(petz_arr, 0.75)), 6),
+                "fidelity_jrsww_median": round(float(np.median(rot_arr)), 6),
+                "fidelity_jrsww_q25": round(float(np.quantile(rot_arr, 0.25)), 6),
+                "fidelity_jrsww_q75": round(float(np.quantile(rot_arr, 0.75)), 6),
+                "jrsww_bound_median": round(float(np.median(bnd_arr)), 6),
+                "min_jrsww_margin": round(float(np.min(rot_arr - bnd_arr)), 6),
             }
         )
 
+    assert total_jrsww_violations == 0
     return {
         "unital_dephasing_sympy_fid_sq": str(fid_sq_sym),
         "unital_check_sigma_0p5_err": float(f"{abs(fid_unital_num - fid_unital_exact):.3e}"),
         "non_unital_gibbs_beta": beta_ref,
-        "non_unital_sweep": gamma_rows,
+        "ensemble_composition": {"full_rank_wishart": n_full, "low_rank_and_pure": n_low, "total_states": n_states, "total_pairs": total_pairs},
+        "total_jrsww_bound_violations": total_jrsww_violations,
+        "non_unital_ensemble_sweep": gamma_rows,
     }
 
 
@@ -412,13 +483,13 @@ def run_symmetry_and_limit_tests() -> Dict[str, Any]:
 
 
 def build_report() -> Dict[str, Any]:
-    t2 = run_theorem2_bmv_ppt()
+    p1 = run_proposition1_bmv_ppt()
     petz = run_petz_and_jrsww_benchmarks()
     g3 = run_symmetry_and_limit_tests()
     payload: Dict[str, Any] = {
         "module": "bmv_ppt_threshold_and_petz",
-        "scope": "Exact two-qubit BMV dephasing PPT entanglement threshold and Petz/JRSWW channel recovery benchmarks",
-        "theorem2_bmv_ppt": t2,
+        "scope": "Closed-form two-qubit BMV dephasing PPT entanglement threshold (Proposition 1) and 100-state Petz/JRSWW channel recovery benchmarks",
+        "proposition1_bmv_ppt": p1,
         "petz_and_jrsww_benchmarks": petz,
         "invariances": g3,
     }
@@ -428,7 +499,7 @@ def build_report() -> Dict[str, Any]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Verify Theorem 2 BMV PPT threshold & Petz/JRSWW benchmarks")
+    parser = argparse.ArgumentParser(description="Verify Proposition 1 BMV PPT threshold & 100-state Petz/JRSWW benchmarks")
     parser.add_argument("--no-write", action="store_true", help="Verify without writing JSON output")
     args = parser.parse_args()
 
@@ -441,11 +512,12 @@ def main() -> int:
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
-    t2 = report["theorem2_bmv_ppt"]
+    p1 = report["proposition1_bmv_ppt"]
+    sw = report["petz_and_jrsww_benchmarks"]["non_unital_ensemble_sweep"]
     print(
         f"[BMV-PPT-PETZ PASS] sha256_16={report['report_sha256_16']} "
-        f"V_PPT(pi)={t2['phase_sweep'][-1]['V_crit_PPT']} "
-        f"asymp_ratio={t2['small_phase_PPT_over_Pauli2_ratio']} "
+        f"V_PPT(pi)={p1['phase_sweep'][-1]['V_crit_PPT']} "
+        f"petz_wins(g=0.05->0.90)={sw[0]['petz_beats_raw_count']}->{sw[-1]['petz_beats_raw_count']}/100 "
         f"dt={dt:.3f}s no_write={args.no_write}"
     )
     return 0

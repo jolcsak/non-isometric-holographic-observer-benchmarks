@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Generate 300-dpi PDF + PNG figures for the finite-dimensional holographic
-and observer-algebra benchmark suite.
+Generate deterministic 300-dpi PDF + PNG figures for the finite-dimensional
+holographic, BMV-PPT, and discrete-clock benchmark suite.
 
 Reads exclusively from the audited JSON reports in `data/`.
 """
@@ -16,6 +16,12 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+
+
+def _save_pair(fig: plt.Figure, out_stem: Path) -> None:
+    fig.savefig(out_stem.with_suffix(".png"), dpi=300)
+    fig.savefig(out_stem.with_suffix(".pdf"), metadata={"CreationDate": None})
+    plt.close(fig)
 
 
 def main() -> int:
@@ -33,7 +39,7 @@ def main() -> int:
         "font.size": 8.5,
         "axes.titlesize": 9.2,
         "axes.labelsize": 8.5,
-        "legend.fontsize": 7.0,
+        "legend.fontsize": 6.8,
         "xtick.labelsize": 7.8,
         "ytick.labelsize": 7.8,
         "figure.facecolor": "#FFFFFF",
@@ -42,12 +48,12 @@ def main() -> int:
     })
 
     # ------------------------------------------------------------------
-    # Figure 1: Non-Isometric IR Protection vs. Haar Crossover
+    # Figure 1: Lemma 1 IR Protection vs. Illustrative Single-Vector Haar Comparison
     # ------------------------------------------------------------------
-    t1 = r_ir["theorem1_ir_protection"]
-    akers = r_ir["literature_benchmarks"]["akers2022_weingarten"]
-    s4 = [row for row in t1["sweep_4x4"] if row["r_g_over_Delta_UV"] > 0.0]
-    s8 = [row for row in t1["sweep_8x4"] if row["r_g_over_Delta_UV"] > 0.0]
+    l1 = r_ir["lemma1_ir_protection"]
+    w2 = r_ir["symbolic_2design_weingarten_moments"]
+    s4 = [row for row in l1["sweep_4x4"] if row["r_g_over_Delta_UV"] > 0.0]
+    s8 = [row for row in l1["sweep_8x4"] if row["r_g_over_Delta_UV"] > 0.0]
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.2, 4.7), constrained_layout=True)
 
@@ -63,25 +69,25 @@ def main() -> int:
     r_dense = np.logspace(-2.35, -0.05, 120)
     delta_2lvl = 0.5 * (1.0 - 1.0 / np.sqrt(1.0 + 4.0 * r_dense ** 2))
 
-    ax1.loglog(r_dk, b_dk, "k--", lw=1.6, label=r"Theorem 1 Davis-Kahan bound $(|g|\|Q_0 H_{\mathrm{int}}\|_2/\gamma)^2$")
+    ax1.loglog(r_dk, b_dk, "k--", lw=1.6, label=r"Lemma 1 Davis-Kahan bound $(|g|\|Q_0 H_{\mathrm{int}}\|_2/\gamma)^2$")
     ax1.loglog(r4, d4, "o-", color="#0B5394", lw=1.8, ms=4.8, label=r"$4\times 4$ ($16$D) IR distortion $\|I_4 - U_{\mathrm{IR}}^\dagger P_0 U_{\mathrm{IR}}\|_2$")
     ax1.loglog(r8, d8, "s-", color="#3D85C6", lw=1.5, ms=4.2, label=r"$8\times 4$ ($32$D) IR distortion $\|I_8 - U_{\mathrm{IR}}^\dagger P_0 U_{\mathrm{IR}}\|_2$")
     ax1.loglog(r_dense, delta_2lvl, ":", color="#38761D", lw=1.5, label=r"2-level exact $\delta_{\mathrm{IR}}(r)=\frac{1}{2}(1-(1+4r^2)^{-1/2})$")
 
-    haar_sig = math.sqrt(akers["haar_diag_var_exact"])
-    haar_mc = math.sqrt(akers["haar_diag_var_mc"])
+    haar_sig = math.sqrt(w2["haar_diag_var_exact"])
+    haar_mc = math.sqrt(w2["haar_diag_var_mc"])
     ax1.axhline(haar_sig, color="#CC0000", lw=1.5, ls="-.",
-                label=rf"Akers (2022) Haar $\sigma$ ($d_B=8, d_P=8$): {haar_sig:.3f} (MC {haar_mc:.3f})")
+                label=rf"Weingarten Haar $\sigma$ ($d_B=8, d_P=8$): {haar_sig:.3f} (MC {haar_mc:.3f})")
 
     ax1.set_xlim(0.004, 1.15)
     ax1.set_ylim(2e-6, 1.5)
     ax1.set_xlabel(r"UV-hybridization ratio $r = g / \Delta_{\mathrm{UV}}$")
     ax1.set_ylabel(r"IR inner-product distortion $\|\sin\Theta\|_2^2$")
-    ax1.set_title("(a) Deterministic Feshbach-Schur IR Protection vs. Haar Scrambling")
+    ax1.set_title("(a) Lemma 1 IR Protection vs. Single-Vector Haar Fluctuation")
     ax1.grid(True, which="both", ls=":", alpha=0.45)
     ax1.legend(loc="lower right", frameon=True)
 
-    cross = t1["haar_crossover_scaling"]
+    cross = l1["illustrative_single_vector_comparison"]["rows"]
     db_vals = np.array([row["d_B"] for row in cross], dtype=float)
     r_num = np.array([row["r_star_16d_numerical"] for row in cross], dtype=float)
     r_dk_c = np.array([row["r_star_dk_guaranteed"] for row in cross], dtype=float)
@@ -90,30 +96,27 @@ def main() -> int:
     r_2 = np.array([row["r_star_2level_exact"] for row in two_lvl], dtype=float)
 
     db_ref = np.logspace(np.log10(8.0), np.log10(2048.0), 80)
-    asymp_const = cross[-1]["r_star_num_times_dB_quarter"]
-    ax2.loglog(db_vals, r_num, "o-", color="#0B5394", lw=1.8, ms=5.0, label=r"16D numerical crossover $r_*(d_B)$")
-    ax2.loglog(db_2, r_2, "^--", color="#38761D", lw=1.5, ms=4.5, label=r"2-level exact crossover $\delta_{\mathrm{IR}}(r_*)=\sigma_{\mathrm{Haar}}$")
-    ax2.loglog(db_vals, r_dk_c, "s-", color="#B45309", lw=1.5, ms=4.5, label=r"Theorem 1 guaranteed safe scale $r_*^{\mathrm{DK}}(d_B)$")
-    ax2.loglog(db_ref, 1.32 * (db_ref ** (-0.25)), "k:", lw=1.3, label=r"Asymptotic slope $\propto d_B^{-1/4}$")
+    ax2.loglog(db_vals, r_num, "o-", color="#0B5394", lw=1.8, ms=5.0, label=r"16D single-vector threshold $r_*(d_B)$")
+    ax2.loglog(db_2, r_2, "^--", color="#38761D", lw=1.5, ms=4.5, label=r"2-level $\delta_{\mathrm{IR}}(r_*)=\sigma_{\mathrm{Haar}}$")
+    ax2.loglog(db_vals, r_dk_c, "s-", color="#B45309", lw=1.5, ms=4.5, label=r"Lemma 1 guaranteed scale $r_*^{\mathrm{DK}}(d_B)$")
+    ax2.loglog(db_ref, 1.32 * (db_ref ** (-0.25)), "k:", lw=1.3, label=r"Reference slope $\propto d_B^{-1/4}$")
 
     ax2.set_xlim(6.5, 2500.0)
     ax2.set_ylim(0.09, 3.0)
     ax2.set_xlabel(r"Output Hilbert-space dimension $d_B$ ($d_P=8$)")
-    ax2.set_ylabel(r"Crossover coupling $r_*(d_B)$")
-    ax2.set_title(rf"(b) Crossover Coupling Scaling ($r_* d_B^{{1/4}} = {cross[-1]['r_star_num_times_dB_quarter']:.2f}$ at $d_B=2048$)")
+    ax2.set_ylabel(r"Illustrative single-vector scale $r_*(d_B)$")
+    ax2.set_title("(b) Illustrative Single-Vector Comparison (16D Model vs. Haar $\\sigma$)")
     ax2.grid(True, which="both", ls=":", alpha=0.45)
     ax2.legend(loc="lower left", frameon=True)
 
-    fig.savefig(fig_dir / "fig1_ir_protection_vs_haar_crossover.png", dpi=300)
-    fig.savefig(fig_dir / "fig1_ir_protection_vs_haar_crossover.pdf")
-    plt.close(fig)
+    _save_pair(fig, fig_dir / "fig1_ir_protection_vs_haar_crossover")
 
     # ------------------------------------------------------------------
-    # Figure 2: BMV PPT Entanglement Threshold & Non-Unital JRSWW Petz
+    # Figure 2: Proposition 1 BMV-PPT (= W_3) vs W_2 & 100-State Petz Ensemble
     # ------------------------------------------------------------------
-    t2 = r_bmv["theorem2_bmv_ppt"]
-    ps = t2["phase_sweep"]
-    petz_sw = r_bmv["petz_and_jrsww_benchmarks"]["non_unital_sweep"]
+    p1 = r_bmv["proposition1_bmv_ppt"]
+    ps = p1["phase_sweep"]
+    petz_sw = r_bmv["petz_and_jrsww_benchmarks"]["non_unital_ensemble_sweep"]
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.2, 4.7), constrained_layout=True)
 
@@ -127,20 +130,20 @@ def main() -> int:
 
     phi_pts = np.array([row["Delta_phi_rad"] for row in ps], dtype=float)
     sig_ppt_pts = np.array([row["sigma_crit_PPT_rad"] for row in ps], dtype=float)
-    sig_p2_pts = np.array([row["sigma_crit_Pauli2_rad"] for row in ps], dtype=float)
+    sig_p2_pts = np.array([row["sigma_crit_W2_suboptimal_rad"] for row in ps], dtype=float)
     f_petz_pts = np.array([row["F_Petz_plus_at_PPT_threshold"] for row in ps], dtype=float)
 
     ax1.fill_between(phi_dense, 0.0, sig_ppt_dense, color="#D9EAD3", alpha=0.45, label="Entangled (NPT) regime")
     ax1.plot(phi_dense, sig_ppt_dense, color="#0B5394", lw=2.0,
-             label=r"Exact PPT $\sigma_{\phi,\mathrm{crit}}^{\mathrm{PPT}}=\sqrt{2\,\mathrm{arcsinh}(\sin(\Delta\phi/2))}$")
+             label=r"PPT = $W_3$ ($\|T\|_* > 1$): $\sqrt{2\,\mathrm{arcsinh}(\sin(\Delta\phi/2))}$")
     ax1.scatter(phi_pts, sig_ppt_pts, color="#0B5394", s=28, zorder=5)
     ax1.plot(phi_dense, sig_p2_dense, color="#CC0000", lw=1.7, ls="--",
-             label=r"2-correlator witness $I - X\otimes X - Y\otimes Z$ ($\sqrt{2}$ gap as $\Delta\phi\to 0$)")
+             label=r"Incomplete 2-correlator $W_2$ (omits $Z\otimes Y$, $\sqrt{2}$ penalty)")
     ax1.scatter(phi_pts, sig_p2_pts, color="#CC0000", marker="s", s=22, zorder=5)
 
     ax1_r = ax1.twinx()
     ax1_r.plot(phi_dense, f_petz_dense, color="#274E13", lw=1.6, ls=":",
-               label=r"Boundary Petz $F_{\mathrm{Petz}}(|+\rangle)$ (right axis)")
+               label=r"Boundary unital Petz $F_{\mathrm{Petz}}(|+\rangle)$ (right axis)")
     ax1_r.scatter(phi_pts, f_petz_pts, color="#274E13", marker="^", s=24, zorder=5)
     ax1_r.set_ylabel(r"Petz recovery fidelity $F_{\mathrm{Petz}}(|+\rangle)$", color="#274E13")
     ax1_r.set_ylim(0.70, 1.02)
@@ -150,41 +153,55 @@ def main() -> int:
     ax1.set_ylim(0.0, 1.48)
     ax1.set_xlabel(r"Gravitational controlled phase $\Delta\phi$ [rad]")
     ax1.set_ylabel(r"Critical per-qubit phase jitter $\sigma_{\phi,\mathrm{crit}}$ [rad]")
-    ax1.set_title(r"(a) Exact BMV Dephasing PPT Threshold ($\sigma_\phi(\pi)=1.328$ rad)")
+    ax1.set_title(r"(a) Exact BMV PPT = $W_3$ Ceiling vs. Incomplete $W_2$")
     ax1.grid(True, ls=":", alpha=0.45)
-    h1, l1 = ax1.get_legend_handles_labels()
-    h2, l2 = ax1_r.get_legend_handles_labels()
-    ax1.legend(h1 + h2, l1 + l2, loc="lower right", frameon=True, fontsize=6.4)
+    h1, l1_lbl = ax1.get_legend_handles_labels()
+    h2, l2_lbl = ax1_r.get_legend_handles_labels()
+    ax1.legend(h1 + h2, l1_lbl + l2_lbl, loc="lower right", frameon=True, fontsize=6.2)
 
     gam = np.array([row["gamma"] for row in petz_sw], dtype=float)
-    f_raw = np.array([row["fidelity_raw"] for row in petz_sw], dtype=float)
-    f_petz = np.array([row["fidelity_petz"] for row in petz_sw], dtype=float)
-    f_jrsww = np.array([row["fidelity_jrsww_rotated"] for row in petz_sw], dtype=float)
-    b_jrsww = np.array([row["jrsww_bound_exp_minus_half_dD"] for row in petz_sw], dtype=float)
+    f_raw_med = np.array([row["fidelity_raw_median"] for row in petz_sw], dtype=float)
+    f_raw_q25 = np.array([row["fidelity_raw_q25"] for row in petz_sw], dtype=float)
+    f_raw_q75 = np.array([row["fidelity_raw_q75"] for row in petz_sw], dtype=float)
 
-    ax2.plot(gam, f_petz, "o-", color="#0B5394", lw=1.9, ms=4.8, label=r"Standard Petz $F(\rho, \mathcal{R}_\sigma(\mathcal{E}(\rho)))$")
-    ax2.plot(gam, f_jrsww, "s--", color="#38761D", lw=1.7, ms=4.5, label=r"JRSWW rotated Petz $F(\rho, \mathcal{R}_{\mathrm{rot}}(\mathcal{E}(\rho)))$")
-    ax2.plot(gam, f_raw, "^:", color="#CC0000", lw=1.7, ms=4.5, label=r"Unrecovered channel $F(\rho, \mathcal{E}(\rho))$")
-    ax2.plot(gam, b_jrsww, "k-.", lw=1.5, label=r"Universal JRSWW bound $e^{-\Delta D/2}$")
-    ax2.fill_between(gam, b_jrsww, f_jrsww, color="#D9EAD3", alpha=0.35)
+    f_petz_med = np.array([row["fidelity_petz_median"] for row in petz_sw], dtype=float)
+    f_petz_q25 = np.array([row["fidelity_petz_q25"] for row in petz_sw], dtype=float)
+    f_petz_q75 = np.array([row["fidelity_petz_q75"] for row in petz_sw], dtype=float)
+
+    f_jrsww_med = np.array([row["fidelity_jrsww_median"] for row in petz_sw], dtype=float)
+    b_jrsww_med = np.array([row["jrsww_bound_median"] for row in petz_sw], dtype=float)
+
+    ax2.fill_between(gam, f_petz_q25, f_petz_q75, color="#CFE2F3", alpha=0.55, label="Petz IQR (25–75%)")
+    ax2.fill_between(gam, f_raw_q25, f_raw_q75, color="#F4CCCC", alpha=0.40, label="Raw channel IQR (25–75%)")
+    ax2.plot(gam, f_petz_med, "o-", color="#0B5394", lw=1.9, ms=4.8, label=r"Standard Petz median $F(\rho, \mathcal{R}_\sigma(\mathcal{E}(\rho)))$")
+    ax2.plot(gam, f_jrsww_med, "s--", color="#38761D", lw=1.7, ms=4.5, label=r"JRSWW rotated Petz median $F_{\mathrm{rot}}$")
+    ax2.plot(gam, f_raw_med, "^:", color="#CC0000", lw=1.7, ms=4.5, label=r"Unrecovered raw median $F(\rho, \mathcal{E}(\rho))$")
+    ax2.plot(gam, b_jrsww_med, "k-.", lw=1.5, label=r"JRSWW bound median $e^{-\Delta D/2}$ (0/800 violations)")
+
+    win_box = (
+        f"100-state ensemble (50 full + 50 low-rank):\n"
+        f"Petz > raw: {petz_sw[0]['petz_beats_raw_count']}% ($\\gamma={petz_sw[0]['gamma']}$)"
+        f" $\\to$ {petz_sw[4]['petz_beats_raw_count']}% ($0.5$)"
+        f" $\\to$ {petz_sw[-1]['petz_beats_raw_count']}% ($0.9$)"
+    )
+    ax2.text(0.97, 0.96, win_box, transform=ax2.transAxes, ha="right", va="top", fontsize=6.4,
+             bbox=dict(boxstyle="round,pad=0.3", fc="#FFF8E7", ec="#B45309", lw=0.8))
 
     ax2.set_xlim(0.02, 0.93)
-    ax2.set_ylim(0.62, 1.02)
+    ax2.set_ylim(0.54, 1.03)
     ax2.set_xlabel(r"Amplitude-relaxation rate $\gamma$")
     ax2.set_ylabel(r"Uhlmann fidelity $F$")
-    ax2.set_title(r"(b) Non-Unital $d=4$ Gibbs Petz & JRSWW Recovery ($\beta=1$)")
+    ax2.set_title(r"(b) Non-Unital $d=4$ Gibbs Petz & JRSWW (100-State Ensemble)")
     ax2.grid(True, ls=":", alpha=0.45)
-    ax2.legend(loc="lower left", frameon=True)
+    ax2.legend(loc="lower left", frameon=True, fontsize=6.3)
 
-    fig.savefig(fig_dir / "fig2_bmv_ppt_and_jrsww_petz.png", dpi=300)
-    fig.savefig(fig_dir / "fig2_bmv_ppt_and_jrsww_petz.pdf")
-    plt.close(fig)
+    _save_pair(fig, fig_dir / "fig2_bmv_ppt_and_jrsww_petz")
 
     # ------------------------------------------------------------------
-    # Figure 3: Finite-N_C DFT Crossed-Product Seam & SdS / Nariai Horizon
+    # Figure 3: Lemma 2 Cyclic-Shift Discrete-Clock Seam & SdS / Nariai
     # ------------------------------------------------------------------
-    t3 = r_clpw["theorem3_finite_crossed_product"]
-    sc = t3["nc_seam_scaling"]
+    l2 = r_clpw["lemma2_discrete_clock_seam"]
+    sc = l2["nc_seam_scaling"]
     sds = r_clpw["literature_benchmarks"]["sds_horizon_and_nariai"]
     gam_kl = r_clpw["literature_benchmarks"]["clpw_gamma_max_entropy"]["gamma_sweep"]
 
@@ -198,7 +215,7 @@ def main() -> int:
     nc_mat = np.array([row["N_C"] for row in mat_rows], dtype=float)
     mat_vals = np.array([row["full_matrix_commutator_norm"] for row in mat_rows], dtype=float)
 
-    ax1.semilogy(nc_vals, seam_bound, "k--", lw=1.5, label=r"Theorem 3 bound $2|\chi_{N_C-1}|\,\|a\|_2$")
+    ax1.semilogy(nc_vals, seam_bound, "k--", lw=1.5, label=r"Lemma 2 bound $2|\chi_{N_C-1}|\,\|a\|_2$")
     ax1.semilogy(nc_vals, seam_exact, "o-", color="#0B5394", lw=1.8, ms=4.8,
                  label=r"Single-seam norm $\|[U_{\mathrm{shift}}, a_{\mathrm{dressed}}]|\psi_{\mathrm{wp}}\rangle\|_2$")
     ax1.scatter(nc_mat, mat_vals, marker="x", s=58, color="#CC0000", linewidths=1.8, zorder=6,
@@ -206,16 +223,16 @@ def main() -> int:
     ax1.semilogy(nc_vals, neg_leak, "^:", color="#741B47", lw=1.6, ms=4.8,
                  label=r"Boosted positive-clock leakage $\|\Pi_{q<0}|\chi_{\mathrm{boost}}\rangle\|_2$")
 
-    ax1.axhline(t3["commensurable_dressed_commutator_err"], color="#38761D", lw=1.3, ls="-.",
-                label=rf"Commensurable limit ($N_C=16$): ${t3['commensurable_dressed_commutator_err']:.1e}$")
+    ax1.axhline(l2["commensurable_dressed_commutator_err"], color="#38761D", lw=1.3, ls="-.",
+                label=rf"Commensurable limit ($N_C=16$): ${l2['commensurable_dressed_commutator_err']:.1e}$")
 
     ax1.set_xlim(6, 66)
     ax1.set_ylim(1e-23, 1.0)
     ax1.set_xlabel(r"Clock register dimension $N_C$ ($\sigma = \sqrt{N_C / 2\pi}$)")
     ax1.set_ylabel("Dimensionless commutator / leakage norm")
-    ax1.set_title("(a) Finite-$N_C$ DFT Crossed-Product Seam Error & Positive-Clock Leak")
+    ax1.set_title("(a) Cyclic-Shift Discrete-Clock Seam Error & Positive-Clock Leak")
     ax1.grid(True, which="both", ls=":", alpha=0.45)
-    ax1.legend(loc="lower left", frameon=True, fontsize=6.5)
+    ax1.legend(loc="lower left", frameon=True, fontsize=6.4)
 
     sds_sw = sds["sds_sweep"]
     mu_vals = np.array([row["mu_Gm_over_ell"] for row in sds_sw], dtype=float)
@@ -237,7 +254,6 @@ def main() -> int:
         arrowprops=dict(arrowstyle="->", lw=0.9, color="#B45309"),
     )
 
-    # Compact inset: CLPW Gamma-family generalized entropy deficit in lower-left clear space
     inset = ax2.inset_axes([0.09, 0.27, 0.39, 0.32])
     same_beta = [row for row in gam_kl if abs(row["alpha"] - 2.0 * math.pi) < 1e-4]
     k_in = np.array([row["k"] for row in same_beta], dtype=float)
@@ -257,13 +273,11 @@ def main() -> int:
     ax2.set_ylabel(r"Relative horizon entropy deficit $\Delta S_{\mathrm{GH}} / S_{\mathrm{GH}}$")
     ax2.set_title("(b) Schwarzschild-de Sitter Entropy Deficit & Nariai Limit")
     ax2.grid(True, ls=":", alpha=0.45)
-    ax2.legend(loc="lower left", frameon=True, fontsize=6.5)
+    ax2.legend(loc="lower left", frameon=True, fontsize=6.4)
 
-    fig.savefig(fig_dir / "fig3_clpw_finite_clock_seam_and_sds.png", dpi=300)
-    fig.savefig(fig_dir / "fig3_clpw_finite_clock_seam_and_sds.pdf")
-    plt.close(fig)
+    _save_pair(fig, fig_dir / "fig3_clpw_finite_clock_seam_and_sds")
 
-    print("Generated 3 PDF+PNG figure pairs in figures/.")
+    print("Generated 3 deterministic PDF+PNG figure pairs in figures/.")
     return 0
 
 

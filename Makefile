@@ -1,4 +1,5 @@
 PYTHON ?= python3
+export SOURCE_DATE_EPOCH ?= 0
 
 .PHONY: verify figures pdf all clean
 

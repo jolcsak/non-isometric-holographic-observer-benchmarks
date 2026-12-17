@@ -4,24 +4,26 @@ Non-Isometric Holographic Encodings: Haar Scrambling vs. Deterministic
 Feshbach-Schur / Davis-Kahan IR Protection
 =======================================================================
 
-Executable literature benchmarks and exact finite-dimensional bounds:
-1. Literature Benchmarks:
-   - Akers, Engelhardt, Harlow, Penington, Vardhan (arXiv:2207.06536 (2022)):
-     exact SymPy U(D) 2-design Weingarten moments for Haar-random post-selected
-     non-isometric maps V = sqrt(d_P) <0|_P U |0>_f and Monte Carlo cross-check.
+Executable benchmarks and finite-dimensional matrix checks:
+1. Published Literature Benchmarks:
    - Almheiri, Dong, Harlow (JHEP 04 (2015) 163, arXiv:1411.7041) &
      Knill-Laflamme (Phys. Rev. A 55, 900 (1997)): exact [[3,1,2]]_3 qutrit
      isometry, 1-qutrit erasure blindness, 2-erasure zero mutual information,
      and 2-qutrit wedge unitary recovery.
    - Exact Feshbach-Schur resolvent identity, partial-trace CPTP Choi PSD check,
      and superoperator/state rank-nullity identities.
-2. Theorem 1 (Deterministic Feshbach-Schur / Davis-Kahan IR-Protection Bound):
-   For Hermitian H = H_O x I_E + Delta_UV I_O x H_E + g H_int with H_E |0>_E = 0
-   and excited spectrum >= 1, whenever gamma = Delta_UV - delta_O - |g| ||H_int||_2 > 0,
+2. Symbolic U(D) 2-Design Weingarten Derivation & Haar Monte Carlo Check:
+   - Motivated by Akers, Engelhardt, Harlow, Penington, Vardhan (arXiv:2207.06536 (2022)):
+     exact SymPy U(D) 2-design Weingarten moments for post-selected maps
+     V = sqrt(d_P) <0|_P U |0>_f and Monte Carlo cross-check (N_mc = 1500).
+3. Lemma 1 (One-Sided Sylvester Davis-Kahan IR-Protection Bound):
+   For Hermitian H = H_O x I_E + Delta_UV I_O x H_E + g H_int (g in R) with
+   H_E |0>_E = 0 and excited spectrum >= 1, whenever gamma = Delta_UV - delta_O - |g| ||H_int||_2 > 0,
        ||I_{d_O} - U_IR^dag P_0 U_IR||_2 = ||sin Theta(P_0, P_IR)||_2^2
            <= (|g| ||Q_0 H_int||_2 / gamma)^2,
-   with exact 2-level hybridization defect delta_IR = (1 - (1+4r^2)^{-1/2})/2
-   and crossover coupling r_*(d_B) scaling as d_B^{-1/4} against Haar noise.
+   verified on 16D/32D sweeps and a 500-case random fuzz ensemble (degenerate H_O,
+   negative g, and pure P_0-Q_0 couplings) showing tightness near 1.0, plus an
+   illustrative single-vector defect comparison with Haar single-vector variance.
 
 Explicit Conventions:
 - Bra-ket inner product convention (linear in ket, conjugate-linear in bra).
@@ -263,8 +265,8 @@ def run_literature_benchmarks() -> Dict[str, Any]:
     assert null_norm < 1e-14
 
     return {
-        "akers2022_weingarten": {
-            "citation": "Akers, Engelhardt, Harlow, Penington, Vardhan, arXiv:2207.06536 (2022)",
+        "symbolic_2design_weingarten_moments": {
+            "context_citation": "Akers, Engelhardt, Harlow, Penington, Vardhan, arXiv:2207.06536 (2022)",
             "sympy_var_diag": str(var_diag_sym),
             "sympy_second_moment_orth": str(second_mom_orth),
             "parameters": {"d_B": db_num, "d_P": dp_num, "d_eff": deff_num, "d_f": df_num, "D": d_tot, "N_mc": n_mc},
@@ -277,23 +279,25 @@ def run_literature_benchmarks() -> Dict[str, Any]:
             "haar_orth_sq_rel_err": round(orth_sq_rel_err, 6),
             "assert_passed": True,
         },
-        "adh2015_knill_laflamme_qutrit": {
-            "citation": "Almheiri, Dong, Harlow, JHEP 04 (2015) 163 (arXiv:1411.7041); Knill & Laflamme, Phys. Rev. A 55, 900 (1997)",
-            "isometry_err": float(f"{isometry_err:.3e}"),
-            "max_single_qutrit_kl_err": float(f"{max_kl_err:.3e}"),
-            "two_erasure_max_mutual_info": float(f"{max_single_site_mi:.3e}"),
-            "two_qutrit_recovery_fidelity": round(adh_fid, 14),
-            "assert_passed": True,
-        },
-        "feshbach_schur_and_cptp_rank_nullity": {
-            "schur_resolvent_err": float(f"{schur_err:.3e}"),
-            "partial_trace_choi_min_eig": float(f"{choi_min_eig:.3e}"),
-            "superoperator_4x4_rank": rank_tr_e,
-            "superoperator_4x4_nullity": nullity_tr_e,
-            "state_map_64_to_8_rank": rank_v,
-            "state_map_64_to_8_nullity": nullity_v,
-            "explicit_null_state_output_norm": float(f"{null_norm:.3e}"),
-            "assert_passed": True,
+        "literature_benchmarks": {
+            "adh2015_knill_laflamme_qutrit": {
+                "citation": "Almheiri, Dong, Harlow, JHEP 04 (2015) 163 (arXiv:1411.7041); Knill & Laflamme, Phys. Rev. A 55, 900 (1997)",
+                "isometry_err": float(f"{isometry_err:.3e}"),
+                "max_single_qutrit_kl_err": float(f"{max_kl_err:.3e}"),
+                "two_erasure_max_mutual_info": float(f"{max_single_site_mi:.3e}"),
+                "two_qutrit_recovery_fidelity": round(adh_fid, 14),
+                "assert_passed": True,
+            },
+            "feshbach_schur_and_cptp_rank_nullity": {
+                "schur_resolvent_err": float(f"{schur_err:.3e}"),
+                "partial_trace_choi_min_eig": float(f"{choi_min_eig:.3e}"),
+                "superoperator_4x4_rank": rank_tr_e,
+                "superoperator_4x4_nullity": nullity_tr_e,
+                "state_map_64_to_8_rank": rank_v,
+                "state_map_64_to_8_nullity": nullity_v,
+                "explicit_null_state_output_norm": float(f"{null_norm:.3e}"),
+                "assert_passed": True,
+            },
         },
     }
 
@@ -375,7 +379,7 @@ def eval_ir_sweep(model: Dict[str, Any], delta_uv: float, ratios: List[float]) -
     return rows
 
 
-def run_theorem1_ir_protection() -> Dict[str, Any]:
+def run_lemma1_ir_protection() -> Dict[str, Any]:
     # SymPy exact 2-level Feshbach-Schur IR-UV hybridization defect
     g_sym, delta_sym = sp.symbols("g Delta_UV", positive=True, real=True)
     lam_minus = (delta_sym - sp.sqrt(delta_sym ** 2 + 4 * g_sym ** 2)) / 2
@@ -463,13 +467,16 @@ def run_theorem1_ir_protection() -> Dict[str, Any]:
         "quadratic_scaling_ratio_0p05_vs_0p01": round(scaling_ratio, 4),
         "sweep_4x4": sweep_4x4,
         "sweep_8x4": sweep_8x4,
-        "haar_crossover_scaling": crossover_rows,
+        "illustrative_single_vector_comparison": {
+            "note": "Model-specific 16D single-vector distortion equated to Haar single-vector norm std; full operator norm ||V^dag V - I||_2 is O(1) whenever ker(V) != {0}.",
+            "rows": crossover_rows,
+        },
         "dk_small_r_prefactor": round(c_dk_16d, 6),
     }
 
 
 # ---------------------------------------------------------------------------
-# Symmetries & Limiting-Case Unit Tests
+# Symmetries, Fuzz Ensemble & Limiting-Case Unit Tests
 # ---------------------------------------------------------------------------
 def run_symmetry_and_limit_tests() -> Dict[str, Any]:
     rng = np.random.default_rng(202208)
@@ -480,11 +487,64 @@ def run_symmetry_and_limit_tests() -> Dict[str, Any]:
     sv_err = float(np.max(np.abs(np.linalg.svd(v0, compute_uv=False) - np.linalg.svd(v1, compute_uv=False))))
     assert sv_err < 1e-13
 
-    # Sign-reversal check for Theorem 1 with g < 0 (r = -0.1)
-    mod_neg = build_generic_bipartite_model(4, 4, seed=10404)
-    neg_row = eval_ir_sweep(mod_neg, 10.0, [-0.1])[0]
-    assert neg_row["davis_kahan_bound"] is not None
-    assert neg_row["ir_gram_spectral_distortion"] <= neg_row["davis_kahan_bound"] + 1e-14
+    # 500-case random fuzz test of Lemma 1 (degenerate H_O, negative g, and pure P_0-Q_0 coupling)
+    n_fuzz = 500
+    max_ratio = 0.0
+    for idx in range(n_fuzz):
+        d_o = int(rng.choice([2, 3, 4]))
+        d_e = int(rng.choice([2, 3]))
+        if idx % 2 == 0:
+            # Degenerate H_O (including trivial H_O = 0 for extreme sharpness test)
+            eigs_o = np.zeros(d_o) if idx < 50 else np.sort(rng.choice([0.0, 0.4, 0.9], size=d_o))
+        else:
+            eigs_o = np.sort(rng.uniform(0.0, 1.0, size=d_o))
+        u_o = random_haar_unitary(d_o, rng)
+        h_o = hermitian_part(cmm(cmm(u_o, np.diag(eigs_o)), u_o.conj().T))
+        delta_o = float(np.max(eigs_o) - np.min(eigs_o))
+
+        if idx < 30:
+            # Degenerate UV gap = 1.0 with pure P_0-Q_0 coupling to probe extremal sharpness
+            eigs_e = np.ones(d_e)
+            eigs_e[0] = 0.0
+        else:
+            eigs_e = np.concatenate(([0.0], rng.uniform(1.0, 2.5, size=d_e - 1)))
+        v_e = random_haar_unitary(d_e - 1, rng)
+        h_e = np.zeros((d_e, d_e), dtype=complex)
+        h_e[1:, 1:] = hermitian_part(cmm(cmm(v_e, np.diag(eigs_e[1:])), v_e.conj().T))
+
+        e0 = np.zeros((1, d_e), dtype=complex)
+        e0[0, 0] = 1.0
+        p0 = cmm(np.kron(np.eye(d_o, dtype=complex), e0).conj().T, np.kron(np.eye(d_o, dtype=complex), e0))
+        q0 = np.eye(d_o * d_e, dtype=complex) - p0
+
+        h_raw = rng.standard_normal((d_o * d_e, d_o * d_e)) + 1j * rng.standard_normal((d_o * d_e, d_o * d_e))
+        h_int = hermitian_part(h_raw)
+        if idx < 100 or idx % 3 == 0:
+            # Pure P_0-Q_0 off-diagonal coupling (demonstrating sharpness near 1.0 at small |g|)
+            h_int = hermitian_part(cmm(cmm(p0, h_int), q0) + cmm(cmm(q0, h_int), p0))
+        norm_int = float(np.linalg.norm(h_int, 2))
+        if norm_int > 1e-12:
+            h_int /= norm_int
+        norm_int = float(np.linalg.norm(h_int, 2))
+        norm_q0_int = float(np.linalg.norm(cmm(q0, h_int), 2))
+
+        delta_uv = float(rng.uniform(2.5, 12.0))
+        max_g = 0.85 * max(0.05, (delta_uv - delta_o) / max(norm_int, 1e-12))
+        g_val = float(rng.uniform(1e-4, 0.05)) if idx < 50 else float(rng.choice([-1.0, 1.0]) * rng.uniform(0.0, max_g))
+        gamma = delta_uv - delta_o - abs(g_val) * norm_int
+        if gamma <= 1e-6:
+            continue
+
+        h_tot = hermitian_part(np.kron(h_o, np.eye(d_e)) + delta_uv * np.kron(np.eye(d_o), h_e) + g_val * h_int)
+        _, ev = np.linalg.eigh(h_tot)
+        u_ir = ev[:, :d_o]
+        dist = float(np.linalg.norm(np.eye(d_o) - cmm(cmm(u_ir.conj().T, p0), u_ir), 2))
+        bound = (abs(g_val) * norm_q0_int / gamma) ** 2
+        assert dist <= bound + 1e-13, f"Lemma 1 fuzz failed at {idx}: {dist} > {bound}"
+        if bound > 1e-14:
+            max_ratio = max(max_ratio, dist / bound)
+
+    assert max_ratio > 0.95, f"Expected near-sharp fuzz ratio > 0.95, got {max_ratio}"
 
     # Pure bipartite state vs mixed reduced state entropy bound
     psi_parent = rng.standard_normal(16) + 1j * rng.standard_normal(16)
@@ -497,7 +557,8 @@ def run_symmetry_and_limit_tests() -> Dict[str, Any]:
 
     return {
         "unitary_basis_singular_value_err": float(f"{sv_err:.3e}"),
-        "negative_g_theorem1_bound_ok": True,
+        "lemma1_fuzz_cases": n_fuzz,
+        "lemma1_fuzz_max_dist_over_bound": round(max_ratio, 6),
         "pure_parent_entropy_nats": float(f"{s_parent:.3e}"),
         "reduced_subsystem_entropy_nats": round(s_o, 6),
         "entropy_upper_bound_nats": round(math.log(4.0), 6),
@@ -506,20 +567,22 @@ def run_symmetry_and_limit_tests() -> Dict[str, Any]:
 
 
 def build_report() -> Dict[str, Any]:
-    g1 = run_literature_benchmarks()
-    t1 = run_theorem1_ir_protection()
-    g3 = run_symmetry_and_limit_tests()
+    bench_and_weingarten = run_literature_benchmarks()
+    l1 = run_lemma1_ir_protection()
+    tests = run_symmetry_and_limit_tests()
     payload: Dict[str, Any] = {
         "module": "non_isometric_ir_protection",
-        "scope": "Finite-dimensional non-isometric encodings, literature benchmarks, and Feshbach-Schur/Davis-Kahan IR protection",
+        "scope": "Finite-dimensional non-isometric encodings, literature benchmarks, and one-sided Sylvester Davis-Kahan IR protection (Lemma 1)",
         "explicit_non_claims": [
             "No AdS/CFT duality or continuum CFT boundary equivalence claimed",
             "No claim that weak-field IR stability prevents strong-field black-hole interior scrambling",
+            "Full Haar non-isometric operator norm ||V^dag V - I||_2 is O(1) due to ker(V); crossover compares single-vector defect scales only",
             "Finite-dimensional matrix spaces only; infinite-dimensional continuum limit is out of scope",
         ],
-        "literature_benchmarks": g1,
-        "theorem1_ir_protection": t1,
-        "invariances": g3,
+        "literature_benchmarks": bench_and_weingarten["literature_benchmarks"],
+        "symbolic_2design_weingarten_moments": bench_and_weingarten["symbolic_2design_weingarten_moments"],
+        "lemma1_ir_protection": l1,
+        "symmetry_and_fuzz_tests": tests,
     }
     canonical = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
     payload["report_sha256_16"] = hashlib.sha256(canonical).hexdigest()[:16]
@@ -527,7 +590,7 @@ def build_report() -> Dict[str, Any]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Verify non-isometric holographic benchmarks & Theorem 1 IR bound")
+    parser = argparse.ArgumentParser(description="Verify non-isometric benchmarks & Lemma 1 IR bound")
     parser.add_argument("--no-write", action="store_true", help="Verify without writing JSON output")
     args = parser.parse_args()
 
@@ -540,12 +603,13 @@ def main() -> int:
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
-    t1 = report["theorem1_ir_protection"]
+    l1 = report["lemma1_ir_protection"]
+    fz = report["symmetry_and_fuzz_tests"]
     print(
         f"[IR-PROTECTION PASS] sha256_16={report['report_sha256_16']} "
         f"dim_ker_TrE={report['literature_benchmarks']['feshbach_schur_and_cptp_rank_nullity']['superoperator_4x4_nullity']} "
-        f"quad_ratio={t1['quadratic_scaling_ratio_0p05_vs_0p01']} "
-        f"r_star(dB=2048)={t1['haar_crossover_scaling'][-1]['r_star_16d_numerical']} "
+        f"quad_ratio={l1['quadratic_scaling_ratio_0p05_vs_0p01']} "
+        f"fuzz={fz['lemma1_fuzz_cases']}(max={fz['lemma1_fuzz_max_dist_over_bound']}) "
         f"dt={dt:.3f}s no_write={args.no_write}"
     )
     return 0

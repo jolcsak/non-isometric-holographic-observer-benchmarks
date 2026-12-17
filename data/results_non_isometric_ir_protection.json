@@ -2,146 +2,98 @@
   "explicit_non_claims": [
     "No AdS/CFT duality or continuum CFT boundary equivalence claimed",
     "No claim that weak-field IR stability prevents strong-field black-hole interior scrambling",
+    "Full Haar non-isometric operator norm ||V^dag V - I||_2 is O(1) due to ker(V); crossover compares single-vector defect scales only",
     "Finite-dimensional matrix spaces only; infinite-dimensional continuum limit is out of scope"
   ],
-  "invariances": {
-    "all_invariances_passed": true,
-    "entropy_upper_bound_nats": 1.386294,
-    "negative_g_theorem1_bound_ok": true,
-    "pure_parent_entropy_nats": -2.22e-16,
-    "reduced_subsystem_entropy_nats": 0.96198,
-    "unitary_basis_singular_value_err": 3.553e-15
-  },
-  "literature_benchmarks": {
-    "adh2015_knill_laflamme_qutrit": {
-      "assert_passed": true,
-      "citation": "Almheiri, Dong, Harlow, JHEP 04 (2015) 163 (arXiv:1411.7041); Knill & Laflamme, Phys. Rev. A 55, 900 (1997)",
-      "isometry_err": 3.846e-16,
-      "max_single_qutrit_kl_err": 1.923e-16,
-      "two_erasure_max_mutual_info": 4.441e-16,
-      "two_qutrit_recovery_fidelity": 1.0
-    },
-    "akers2022_weingarten": {
-      "assert_passed": true,
-      "citation": "Akers, Engelhardt, Harlow, Penington, Vardhan, arXiv:2207.06536 (2022)",
-      "haar_diag_mean": 0.99632,
-      "haar_diag_var_exact": 0.107692,
-      "haar_diag_var_mc": 0.105966,
-      "haar_diag_var_rel_err": 0.016033,
-      "haar_orth_sq_exact": 0.109402,
-      "haar_orth_sq_mc": 0.106006,
-      "haar_orth_sq_rel_err": 0.031039,
-      "parameters": {
-        "D": 64,
-        "N_mc": 1500,
-        "d_B": 8,
-        "d_P": 8,
-        "d_eff": 16,
-        "d_f": 4
-      },
-      "sympy_second_moment_orth": "d_B*d_P*(d_P - 1)/((d_B*d_P - 1)*(d_B*d_P + 1))",
-      "sympy_var_diag": "(d_P - 1)/(d_B*d_P + 1)"
-    },
-    "feshbach_schur_and_cptp_rank_nullity": {
-      "assert_passed": true,
-      "explicit_null_state_output_norm": 3.87e-16,
-      "partial_trace_choi_min_eig": -2.366e-16,
-      "schur_resolvent_err": 5.034e-16,
-      "state_map_64_to_8_nullity": 56,
-      "state_map_64_to_8_rank": 8,
-      "superoperator_4x4_nullity": 240,
-      "superoperator_4x4_rank": 16
-    }
-  },
-  "module": "non_isometric_ir_protection",
-  "report_sha256_16": "4086f52b39f5fc16",
-  "scope": "Finite-dimensional non-isometric encodings, literature benchmarks, and Feshbach-Schur/Davis-Kahan IR protection",
-  "theorem1_ir_protection": {
+  "lemma1_ir_protection": {
     "Delta_UV": 10.0,
     "dk_small_r_prefactor": 1.111111,
-    "haar_crossover_scaling": [
-      {
-        "d_B": 8,
-        "d_P": 8,
-        "r_star_16d_numerical": 2.005674,
-        "r_star_2level_exact": 1.366268,
-        "r_star_dk_guaranteed": 0.327793,
-        "r_star_num_times_dB_quarter": 3.373129,
-        "sigma_Haar": 0.328165
-      },
-      {
-        "d_B": 16,
-        "d_P": 8,
-        "r_star_16d_numerical": 1.119329,
-        "r_star_2level_exact": 0.791426,
-        "r_star_dk_guaranteed": 0.292976,
-        "r_star_num_times_dB_quarter": 2.238658,
-        "sigma_Haar": 0.232945
-      },
-      {
-        "d_B": 32,
-        "d_P": 8,
-        "r_star_16d_numerical": 0.769992,
-        "r_star_2level_exact": 0.554113,
-        "r_star_dk_guaranteed": 0.259999,
-        "r_star_num_times_dB_quarter": 1.83136,
-        "sigma_Haar": 0.165037
-      },
-      {
-        "d_B": 64,
-        "d_P": 8,
-        "r_star_16d_numerical": 0.576901,
-        "r_star_2level_exact": 0.419112,
-        "r_star_dk_guaranteed": 0.229249,
-        "r_star_num_times_dB_quarter": 1.631723,
-        "sigma_Haar": 0.116813
-      },
-      {
-        "d_B": 128,
-        "d_P": 8,
-        "r_star_16d_numerical": 0.45152,
-        "r_star_2level_exact": 0.329854,
-        "r_star_dk_guaranteed": 0.200955,
-        "r_star_num_times_dB_quarter": 1.518725,
-        "sigma_Haar": 0.082639
-      },
-      {
-        "d_B": 256,
-        "d_P": 8,
-        "r_star_16d_numerical": 0.362368,
-        "r_star_2level_exact": 0.265644,
-        "r_star_dk_guaranteed": 0.175224,
-        "r_star_num_times_dB_quarter": 1.449474,
-        "sigma_Haar": 0.058449
-      },
-      {
-        "d_B": 512,
-        "d_P": 8,
-        "r_star_16d_numerical": 0.295353,
-        "r_star_2level_exact": 0.217003,
-        "r_star_dk_guaranteed": 0.152063,
-        "r_star_num_times_dB_quarter": 1.404944,
-        "sigma_Haar": 0.041335
-      },
-      {
-        "d_B": 1024,
-        "d_P": 8,
-        "r_star_16d_numerical": 0.243142,
-        "r_star_2level_exact": 0.178909,
-        "r_star_dk_guaranteed": 0.131405,
-        "r_star_num_times_dB_quarter": 1.375422,
-        "sigma_Haar": 0.02923
-      },
-      {
-        "d_B": 2048,
-        "d_P": 8,
-        "r_star_16d_numerical": 0.201489,
-        "r_star_2level_exact": 0.14841,
-        "r_star_dk_guaranteed": 0.113127,
-        "r_star_num_times_dB_quarter": 1.35545,
-        "sigma_Haar": 0.020669
-      }
-    ],
+    "illustrative_single_vector_comparison": {
+      "note": "Model-specific 16D single-vector distortion equated to Haar single-vector norm std; full operator norm ||V^dag V - I||_2 is O(1) whenever ker(V) != {0}.",
+      "rows": [
+        {
+          "d_B": 8,
+          "d_P": 8,
+          "r_star_16d_numerical": 2.005674,
+          "r_star_2level_exact": 1.366268,
+          "r_star_dk_guaranteed": 0.327793,
+          "r_star_num_times_dB_quarter": 3.373129,
+          "sigma_Haar": 0.328165
+        },
+        {
+          "d_B": 16,
+          "d_P": 8,
+          "r_star_16d_numerical": 1.119329,
+          "r_star_2level_exact": 0.791426,
+          "r_star_dk_guaranteed": 0.292976,
+          "r_star_num_times_dB_quarter": 2.238658,
+          "sigma_Haar": 0.232945
+        },
+        {
+          "d_B": 32,
+          "d_P": 8,
+          "r_star_16d_numerical": 0.769992,
+          "r_star_2level_exact": 0.554113,
+          "r_star_dk_guaranteed": 0.259999,
+          "r_star_num_times_dB_quarter": 1.83136,
+          "sigma_Haar": 0.165037
+        },
+        {
+          "d_B": 64,
+          "d_P": 8,
+          "r_star_16d_numerical": 0.576901,
+          "r_star_2level_exact": 0.419112,
+          "r_star_dk_guaranteed": 0.229249,
+          "r_star_num_times_dB_quarter": 1.631723,
+          "sigma_Haar": 0.116813
+        },
+        {
+          "d_B": 128,
+          "d_P": 8,
+          "r_star_16d_numerical": 0.45152,
+          "r_star_2level_exact": 0.329854,
+          "r_star_dk_guaranteed": 0.200955,
+          "r_star_num_times_dB_quarter": 1.518725,
+          "sigma_Haar": 0.082639
+        },
+        {
+          "d_B": 256,
+          "d_P": 8,
+          "r_star_16d_numerical": 0.362368,
+          "r_star_2level_exact": 0.265644,
+          "r_star_dk_guaranteed": 0.175224,
+          "r_star_num_times_dB_quarter": 1.449474,
+          "sigma_Haar": 0.058449
+        },
+        {
+          "d_B": 512,
+          "d_P": 8,
+          "r_star_16d_numerical": 0.295353,
+          "r_star_2level_exact": 0.217003,
+          "r_star_dk_guaranteed": 0.152063,
+          "r_star_num_times_dB_quarter": 1.404944,
+          "sigma_Haar": 0.041335
+        },
+        {
+          "d_B": 1024,
+          "d_P": 8,
+          "r_star_16d_numerical": 0.243142,
+          "r_star_2level_exact": 0.178909,
+          "r_star_dk_guaranteed": 0.131405,
+          "r_star_num_times_dB_quarter": 1.375422,
+          "sigma_Haar": 0.02923
+        },
+        {
+          "d_B": 2048,
+          "d_P": 8,
+          "r_star_16d_numerical": 0.201489,
+          "r_star_2level_exact": 0.14841,
+          "r_star_dk_guaranteed": 0.113127,
+          "r_star_num_times_dB_quarter": 1.35545,
+          "sigma_Haar": 0.020669
+        }
+      ]
+    },
     "model_4x4_delta_O": 1.0,
     "model_4x4_norm_Hint": 1.0,
     "model_4x4_norm_Q0_Hint": 1.0,
@@ -328,5 +280,58 @@
     ],
     "sympy_2level_defect_closed": "(Delta_UV - sqrt(Delta_UV**2 + 4*g**2))**2/(4*g**2 + (Delta_UV - sqrt(Delta_UV**2 + 4*g**2))**2)",
     "sympy_series_in_r": "-3*g**4 + g**2"
+  },
+  "literature_benchmarks": {
+    "adh2015_knill_laflamme_qutrit": {
+      "assert_passed": true,
+      "citation": "Almheiri, Dong, Harlow, JHEP 04 (2015) 163 (arXiv:1411.7041); Knill & Laflamme, Phys. Rev. A 55, 900 (1997)",
+      "isometry_err": 3.846e-16,
+      "max_single_qutrit_kl_err": 1.923e-16,
+      "two_erasure_max_mutual_info": 4.441e-16,
+      "two_qutrit_recovery_fidelity": 1.0
+    },
+    "feshbach_schur_and_cptp_rank_nullity": {
+      "assert_passed": true,
+      "explicit_null_state_output_norm": 3.87e-16,
+      "partial_trace_choi_min_eig": -2.366e-16,
+      "schur_resolvent_err": 5.034e-16,
+      "state_map_64_to_8_nullity": 56,
+      "state_map_64_to_8_rank": 8,
+      "superoperator_4x4_nullity": 240,
+      "superoperator_4x4_rank": 16
+    }
+  },
+  "module": "non_isometric_ir_protection",
+  "report_sha256_16": "ee604b79e06fac76",
+  "scope": "Finite-dimensional non-isometric encodings, literature benchmarks, and one-sided Sylvester Davis-Kahan IR protection (Lemma 1)",
+  "symbolic_2design_weingarten_moments": {
+    "assert_passed": true,
+    "context_citation": "Akers, Engelhardt, Harlow, Penington, Vardhan, arXiv:2207.06536 (2022)",
+    "haar_diag_mean": 0.99632,
+    "haar_diag_var_exact": 0.107692,
+    "haar_diag_var_mc": 0.105966,
+    "haar_diag_var_rel_err": 0.016033,
+    "haar_orth_sq_exact": 0.109402,
+    "haar_orth_sq_mc": 0.106006,
+    "haar_orth_sq_rel_err": 0.031039,
+    "parameters": {
+      "D": 64,
+      "N_mc": 1500,
+      "d_B": 8,
+      "d_P": 8,
+      "d_eff": 16,
+      "d_f": 4
+    },
+    "sympy_second_moment_orth": "d_B*d_P*(d_P - 1)/((d_B*d_P - 1)*(d_B*d_P + 1))",
+    "sympy_var_diag": "(d_P - 1)/(d_B*d_P + 1)"
+  },
+  "symmetry_and_fuzz_tests": {
+    "all_invariances_passed": true,
+    "entropy_upper_bound_nats": 1.386294,
+    "lemma1_fuzz_cases": 500,
+    "lemma1_fuzz_max_dist_over_bound": 0.999646,
+    "pure_parent_entropy_nats": -0.0,
+    "reduced_subsystem_entropy_nats": 1.175622,
+    "unitary_basis_singular_value_err": 3.553e-15
   }
 }
