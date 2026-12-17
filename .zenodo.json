@@ -1,0 +1,25 @@
+{
+  "title": "Finite-Dimensional Non-Isometric Encodings, Gravitational Dephasing Thresholds, and DFT-Regularized Crossed-Product Algebras: An Executable Benchmark Suite",
+  "description": "Executable SymPy/NumPy/SciPy benchmark suite and technical note proving three finite-dimensional quantitative bounds across non-isometric holographic encodings (Davis-Kahan IR protection vs. Akers et al. Haar variance), exact BMV dephasing PPT entanglement thresholds with Petz/JRSWW channel recovery, and finite-N_C DFT crossed-product single-seam commutator bounds.",
+  "upload_type": "software",
+  "license": "mit",
+  "access_right": "open",
+  "version": "1.0.0",
+  "publication_date": "2026-12-17",
+  "creators": [
+    {
+      "name": "Olcsák, József",
+      "affiliation": "Independent Researcher, Budapest, Hungary",
+      "orcid": "0009-0003-7311-6522"
+    }
+  ],
+  "keywords": [
+    "quantum information",
+    "non-isometric holographic codes",
+    "Petz recovery",
+    "JRSWW bound",
+    "BMV entanglement witness",
+    "de Sitter crossed product",
+    "observer algebras"
+  ]
+}

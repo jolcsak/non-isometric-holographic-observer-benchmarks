@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use the derivations, bounds, or verification scripts in this repository, please cite it as below."
+type: software
+title: "Finite-Dimensional Non-Isometric Encodings, Gravitational Dephasing Thresholds, and DFT-Regularized Crossed-Product Algebras: An Executable Benchmark Suite"
+version: 1.0.0
+date-released: 2026-12-17
+authors:
+  - family-names: Olcsák
+    given-names: József
+    orcid: "https://orcid.org/0009-0003-7311-6522"
+    affiliation: "Independent Researcher, Budapest, Hungary"
+license: MIT
+keywords:
+  - quantum-information
+  - non-isometric-codes
+  - quantum-error-correction
+  - petz-recovery
+  - bmv-entanglement
+  - crossed-product
+  - de-sitter-space

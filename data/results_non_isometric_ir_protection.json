@@ -1,0 +1,332 @@
+{
+  "explicit_non_claims": [
+    "No AdS/CFT duality or continuum CFT boundary equivalence claimed",
+    "No claim that weak-field IR stability prevents strong-field black-hole interior scrambling",
+    "Finite-dimensional matrix spaces only; infinite-dimensional continuum limit is out of scope"
+  ],
+  "invariances": {
+    "all_invariances_passed": true,
+    "entropy_upper_bound_nats": 1.386294,
+    "negative_g_theorem1_bound_ok": true,
+    "pure_parent_entropy_nats": -2.22e-16,
+    "reduced_subsystem_entropy_nats": 0.96198,
+    "unitary_basis_singular_value_err": 3.553e-15
+  },
+  "literature_benchmarks": {
+    "adh2015_knill_laflamme_qutrit": {
+      "assert_passed": true,
+      "citation": "Almheiri, Dong, Harlow, JHEP 04 (2015) 163 (arXiv:1411.7041); Knill & Laflamme, Phys. Rev. A 55, 900 (1997)",
+      "isometry_err": 3.846e-16,
+      "max_single_qutrit_kl_err": 1.923e-16,
+      "two_erasure_max_mutual_info": 4.441e-16,
+      "two_qutrit_recovery_fidelity": 1.0
+    },
+    "akers2022_weingarten": {
+      "assert_passed": true,
+      "citation": "Akers, Engelhardt, Harlow, Penington, Vardhan, arXiv:2207.06536 (2022)",
+      "haar_diag_mean": 0.99632,
+      "haar_diag_var_exact": 0.107692,
+      "haar_diag_var_mc": 0.105966,
+      "haar_diag_var_rel_err": 0.016033,
+      "haar_orth_sq_exact": 0.109402,
+      "haar_orth_sq_mc": 0.106006,
+      "haar_orth_sq_rel_err": 0.031039,
+      "parameters": {
+        "D": 64,
+        "N_mc": 1500,
+        "d_B": 8,
+        "d_P": 8,
+        "d_eff": 16,
+        "d_f": 4
+      },
+      "sympy_second_moment_orth": "d_B*d_P*(d_P - 1)/((d_B*d_P - 1)*(d_B*d_P + 1))",
+      "sympy_var_diag": "(d_P - 1)/(d_B*d_P + 1)"
+    },
+    "feshbach_schur_and_cptp_rank_nullity": {
+      "assert_passed": true,
+      "explicit_null_state_output_norm": 3.87e-16,
+      "partial_trace_choi_min_eig": -2.366e-16,
+      "schur_resolvent_err": 5.034e-16,
+      "state_map_64_to_8_nullity": 56,
+      "state_map_64_to_8_rank": 8,
+      "superoperator_4x4_nullity": 240,
+      "superoperator_4x4_rank": 16
+    }
+  },
+  "module": "non_isometric_ir_protection",
+  "report_sha256_16": "4086f52b39f5fc16",
+  "scope": "Finite-dimensional non-isometric encodings, literature benchmarks, and Feshbach-Schur/Davis-Kahan IR protection",
+  "theorem1_ir_protection": {
+    "Delta_UV": 10.0,
+    "dk_small_r_prefactor": 1.111111,
+    "haar_crossover_scaling": [
+      {
+        "d_B": 8,
+        "d_P": 8,
+        "r_star_16d_numerical": 2.005674,
+        "r_star_2level_exact": 1.366268,
+        "r_star_dk_guaranteed": 0.327793,
+        "r_star_num_times_dB_quarter": 3.373129,
+        "sigma_Haar": 0.328165
+      },
+      {
+        "d_B": 16,
+        "d_P": 8,
+        "r_star_16d_numerical": 1.119329,
+        "r_star_2level_exact": 0.791426,
+        "r_star_dk_guaranteed": 0.292976,
+        "r_star_num_times_dB_quarter": 2.238658,
+        "sigma_Haar": 0.232945
+      },
+      {
+        "d_B": 32,
+        "d_P": 8,
+        "r_star_16d_numerical": 0.769992,
+        "r_star_2level_exact": 0.554113,
+        "r_star_dk_guaranteed": 0.259999,
+        "r_star_num_times_dB_quarter": 1.83136,
+        "sigma_Haar": 0.165037
+      },
+      {
+        "d_B": 64,
+        "d_P": 8,
+        "r_star_16d_numerical": 0.576901,
+        "r_star_2level_exact": 0.419112,
+        "r_star_dk_guaranteed": 0.229249,
+        "r_star_num_times_dB_quarter": 1.631723,
+        "sigma_Haar": 0.116813
+      },
+      {
+        "d_B": 128,
+        "d_P": 8,
+        "r_star_16d_numerical": 0.45152,
+        "r_star_2level_exact": 0.329854,
+        "r_star_dk_guaranteed": 0.200955,
+        "r_star_num_times_dB_quarter": 1.518725,
+        "sigma_Haar": 0.082639
+      },
+      {
+        "d_B": 256,
+        "d_P": 8,
+        "r_star_16d_numerical": 0.362368,
+        "r_star_2level_exact": 0.265644,
+        "r_star_dk_guaranteed": 0.175224,
+        "r_star_num_times_dB_quarter": 1.449474,
+        "sigma_Haar": 0.058449
+      },
+      {
+        "d_B": 512,
+        "d_P": 8,
+        "r_star_16d_numerical": 0.295353,
+        "r_star_2level_exact": 0.217003,
+        "r_star_dk_guaranteed": 0.152063,
+        "r_star_num_times_dB_quarter": 1.404944,
+        "sigma_Haar": 0.041335
+      },
+      {
+        "d_B": 1024,
+        "d_P": 8,
+        "r_star_16d_numerical": 0.243142,
+        "r_star_2level_exact": 0.178909,
+        "r_star_dk_guaranteed": 0.131405,
+        "r_star_num_times_dB_quarter": 1.375422,
+        "sigma_Haar": 0.02923
+      },
+      {
+        "d_B": 2048,
+        "d_P": 8,
+        "r_star_16d_numerical": 0.201489,
+        "r_star_2level_exact": 0.14841,
+        "r_star_dk_guaranteed": 0.113127,
+        "r_star_num_times_dB_quarter": 1.35545,
+        "sigma_Haar": 0.020669
+      }
+    ],
+    "model_4x4_delta_O": 1.0,
+    "model_4x4_norm_Hint": 1.0,
+    "model_4x4_norm_Q0_Hint": 1.0,
+    "quadratic_scaling_ratio_0p05_vs_0p01": 24.8954,
+    "sweep_4x4": [
+      {
+        "davis_kahan_bound": 0.0,
+        "ir_gram_spectral_distortion": 0.0,
+        "max_ir_norm_defect": 0.0,
+        "r_g_over_Delta_UV": 0.0,
+        "spectral_gap_gamma": 9.0,
+        "uv_subspace_readout_leak": 0.0
+      },
+      {
+        "davis_kahan_bound": 3.121e-05,
+        "ir_gram_spectral_distortion": 1.36252e-05,
+        "max_ir_norm_defect": 7.8566e-06,
+        "r_g_over_Delta_UV": 0.005,
+        "spectral_gap_gamma": 8.95,
+        "uv_subspace_readout_leak": 0.0036912317
+      },
+      {
+        "davis_kahan_bound": 0.0001262467,
+        "ir_gram_spectral_distortion": 5.44936e-05,
+        "max_ir_norm_defect": 3.14014e-05,
+        "r_g_over_Delta_UV": 0.01,
+        "spectral_gap_gamma": 8.9,
+        "uv_subspace_readout_leak": 0.0073819786
+      },
+      {
+        "davis_kahan_bound": 0.0005165289,
+        "ir_gram_spectral_distortion": 0.00021786,
+        "max_ir_norm_defect": 0.0001252025,
+        "r_g_over_Delta_UV": 0.02,
+        "spectral_gap_gamma": 8.8,
+        "uv_subspace_readout_leak": 0.0147600811
+      },
+      {
+        "davis_kahan_bound": 0.0034602076,
+        "ir_gram_spectral_distortion": 0.0013566416,
+        "max_ir_norm_defect": 0.000764854,
+        "r_g_over_Delta_UV": 0.05,
+        "spectral_gap_gamma": 8.5,
+        "uv_subspace_readout_leak": 0.0368326164
+      },
+      {
+        "davis_kahan_bound": 0.015625,
+        "ir_gram_spectral_distortion": 0.0053566891,
+        "max_ir_norm_defect": 0.0028063293,
+        "r_g_over_Delta_UV": 0.1,
+        "spectral_gap_gamma": 8.0,
+        "uv_subspace_readout_leak": 0.0731894054
+      },
+      {
+        "davis_kahan_bound": 0.0816326531,
+        "ir_gram_spectral_distortion": 0.0203846007,
+        "max_ir_norm_defect": 0.0107662752,
+        "r_g_over_Delta_UV": 0.2,
+        "spectral_gap_gamma": 7.0,
+        "uv_subspace_readout_leak": 0.1427746501
+      },
+      {
+        "davis_kahan_bound": 0.25,
+        "ir_gram_spectral_distortion": 0.0424725778,
+        "max_ir_norm_defect": 0.0238215326,
+        "r_g_over_Delta_UV": 0.3,
+        "spectral_gap_gamma": 6.0,
+        "uv_subspace_readout_leak": 0.206088762
+      },
+      {
+        "davis_kahan_bound": 1.5625,
+        "ir_gram_spectral_distortion": 0.0959702145,
+        "max_ir_norm_defect": 0.0880706608,
+        "r_g_over_Delta_UV": 0.5,
+        "spectral_gap_gamma": 4.0,
+        "uv_subspace_readout_leak": 0.3097905979
+      },
+      {
+        "davis_kahan_bound": 64.0,
+        "ir_gram_spectral_distortion": 0.171856274,
+        "max_ir_norm_defect": 0.1683324196,
+        "r_g_over_Delta_UV": 0.8,
+        "spectral_gap_gamma": 1.0,
+        "uv_subspace_readout_leak": 0.4145555138
+      },
+      {
+        "davis_kahan_bound": null,
+        "ir_gram_spectral_distortion": 0.2124553731,
+        "max_ir_norm_defect": 0.2100088408,
+        "r_g_over_Delta_UV": 1.0,
+        "spectral_gap_gamma": -1.0,
+        "uv_subspace_readout_leak": 0.4609288156
+      }
+    ],
+    "sweep_8x4": [
+      {
+        "davis_kahan_bound": 0.0,
+        "ir_gram_spectral_distortion": 0.0,
+        "max_ir_norm_defect": 0.0,
+        "r_g_over_Delta_UV": 0.0,
+        "spectral_gap_gamma": 9.0,
+        "uv_subspace_readout_leak": 0.0
+      },
+      {
+        "davis_kahan_bound": 3.121e-05,
+        "ir_gram_spectral_distortion": 1.40139e-05,
+        "max_ir_norm_defect": 9.3242e-06,
+        "r_g_over_Delta_UV": 0.005,
+        "spectral_gap_gamma": 8.95,
+        "uv_subspace_readout_leak": 0.0037435088
+      },
+      {
+        "davis_kahan_bound": 0.0001262467,
+        "ir_gram_spectral_distortion": 5.60479e-05,
+        "max_ir_norm_defect": 3.72886e-05,
+        "r_g_over_Delta_UV": 0.01,
+        "spectral_gap_gamma": 8.9,
+        "uv_subspace_readout_leak": 0.0074865118
+      },
+      {
+        "davis_kahan_bound": 0.0005165289,
+        "ir_gram_spectral_distortion": 0.0002240704,
+        "max_ir_norm_defect": 0.0001490225,
+        "r_g_over_Delta_UV": 0.02,
+        "spectral_gap_gamma": 8.8,
+        "uv_subspace_readout_leak": 0.0149689798
+      },
+      {
+        "davis_kahan_bound": 0.0034602076,
+        "ir_gram_spectral_distortion": 0.0013951679,
+        "max_ir_norm_defect": 0.0009252872,
+        "r_g_over_Delta_UV": 0.05,
+        "spectral_gap_gamma": 8.5,
+        "uv_subspace_readout_leak": 0.0373519463
+      },
+      {
+        "davis_kahan_bound": 0.015625,
+        "ir_gram_spectral_distortion": 0.0055067871,
+        "max_ir_norm_defect": 0.0035957003,
+        "r_g_over_Delta_UV": 0.1,
+        "spectral_gap_gamma": 8.0,
+        "uv_subspace_readout_leak": 0.0742077291
+      },
+      {
+        "davis_kahan_bound": 0.0816326531,
+        "ir_gram_spectral_distortion": 0.0209273243,
+        "max_ir_norm_defect": 0.0116037112,
+        "r_g_over_Delta_UV": 0.2,
+        "spectral_gap_gamma": 7.0,
+        "uv_subspace_readout_leak": 0.1446627953
+      },
+      {
+        "davis_kahan_bound": 0.25,
+        "ir_gram_spectral_distortion": 0.0435188728,
+        "max_ir_norm_defect": 0.0327194143,
+        "r_g_over_Delta_UV": 0.3,
+        "spectral_gap_gamma": 6.0,
+        "uv_subspace_readout_leak": 0.2086117753
+      },
+      {
+        "davis_kahan_bound": 1.5625,
+        "ir_gram_spectral_distortion": 0.097901252,
+        "max_ir_norm_defect": 0.0902515789,
+        "r_g_over_Delta_UV": 0.5,
+        "spectral_gap_gamma": 4.0,
+        "uv_subspace_readout_leak": 0.3128917576
+      },
+      {
+        "davis_kahan_bound": 64.0,
+        "ir_gram_spectral_distortion": 0.1743387965,
+        "max_ir_norm_defect": 0.1718365868,
+        "r_g_over_Delta_UV": 0.8,
+        "spectral_gap_gamma": 1.0,
+        "uv_subspace_readout_leak": 0.417538976
+      },
+      {
+        "davis_kahan_bound": null,
+        "ir_gram_spectral_distortion": 0.2149525501,
+        "max_ir_norm_defect": 0.2132839964,
+        "r_g_over_Delta_UV": 1.0,
+        "spectral_gap_gamma": -1.0,
+        "uv_subspace_readout_leak": 0.4636297554
+      }
+    ],
+    "sympy_2level_defect_closed": "(Delta_UV - sqrt(Delta_UV**2 + 4*g**2))**2/(4*g**2 + (Delta_UV - sqrt(Delta_UV**2 + 4*g**2))**2)",
+    "sympy_series_in_r": "-3*g**4 + g**2"
+  }
+}

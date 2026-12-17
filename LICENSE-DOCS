@@ -1,0 +1,12 @@
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+Copyright (c) 2026 József Olcsák (ORCID: 0009-0003-7311-6522)
+
+All manuscripts (`note/*.tex`, `note/*.pdf`), figures (`figures/*.pdf`, `figures/*.png`),
+and numerical datasets (`data/*.json`) in this repository are licensed under the
+Creative Commons Attribution 4.0 International License (CC BY 4.0).
+
+Full legal code: https://creativecommons.org/licenses/by/4.0/legalcode
+
+Source code and verification/plotting scripts (`scripts/*.py`, `Makefile`) are
+separately licensed under the MIT License (see `LICENSE`).
